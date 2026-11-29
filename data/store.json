@@ -238,6 +238,15 @@
       "takenAt": null,
       "status": "pending",
       "note": "Scheduled for tonight after dinner"
+    },
+    {
+      "id": "dose-1795957078275",
+      "medicineName": "Daily Prescribed Tablet",
+      "date": "2026-11-29",
+      "scheduledTime": "08:00 AM",
+      "takenAt": "2026-11-29T13:20:30.597Z",
+      "status": "taken",
+      "note": "Confirmed by voice: \"நான் மாத்திரை சாப்பிட்டேன்\""
     }
   ],
   "alerts": [

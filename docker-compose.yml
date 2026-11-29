@@ -5,18 +5,23 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: veya_elder_companion
+    container_name: dawai_saathi_veya
     ports:
       - "3000:3000"
     environment:
       - PORT=3000
       - NODE_ENV=production
-      # GEMINI_API_KEY can be passed via .env or left unset for 100% offline rule-engine mode
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - SUPABASE_URL=${SUPABASE_URL:-}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-}
     volumes:
       - veya_data:/app/data
+      - veya_uploads:/app/uploads
     restart: unless-stopped
 
 volumes:
   veya_data:
+    driver: local
+  veya_uploads:
     driver: local

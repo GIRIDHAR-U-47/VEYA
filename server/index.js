@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const fs = require('fs');
 const path = require('path');
 const apiRoutes = require('./routes');
 
@@ -10,45 +11,43 @@ const hasGeminiKey = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_AP
 
 // Middleware
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Serve static frontend assets from /public
-const publicPath = path.join(__dirname, '..', 'public');
-app.use(express.static(publicPath));
+// Serve uploaded prescriptions & parent photos
+const uploadsPath = path.join(__dirname, '..', 'uploads');
+if (!fs.existsSync(uploadsPath)) fs.mkdirSync(uploadsPath, { recursive: true });
+app.use('/uploads', express.static(uploadsPath));
 
 // Mount REST API
 app.use('/api', apiRoutes);
 
-// Explicit routes for single-page navigations
-app.get('/family', (req, res) => {
-  res.sendFile(path.join(publicPath, 'family.html'));
-});
+// Serve built React frontend (dist/) or fallback to public/
+const distPath = path.join(__dirname, '..', 'dist');
+const publicPath = path.join(__dirname, '..', 'public');
+const staticDir = fs.existsSync(path.join(distPath, 'index.html')) ? distPath : publicPath;
 
-app.get('/', (req, res) => {
-  res.sendFile(path.join(publicPath, 'index.html'));
-});
+app.use(express.static(staticDir));
 
-// Fallback for any other route to main elder screen
+// SPA fallback for React Router routes (/family, /login, /signup, /parent, etc.)
 app.get('*', (req, res) => {
-  res.sendFile(path.join(publicPath, 'index.html'));
+  res.sendFile(path.join(staticDir, 'index.html'));
 });
 
 // Start Express Server
 const server = app.listen(PORT, '0.0.0.0', () => {
   console.log('================================================================');
-  console.log('  👵 VEYA - Voice-First Medicine Companion for Elders in India  ');
+  console.log('  Dawai Saathi (VEYA) - Voice-First Medicine Companion');
   console.log('================================================================');
-  console.log(`  🌐 Server running at: http://localhost:${PORT}`);
-  console.log(`  📱 Elder Voice Screen: http://localhost:${PORT}/`);
-  console.log(`  👨‍👩‍👧 Family Dashboard:  http://localhost:${PORT}/family`);
+  console.log(`  Server running at:     http://localhost:${PORT}`);
+  console.log(`  Parent Voice Screen:   http://localhost:${PORT}/`);
+  console.log(`  Family Care Dashboard: http://localhost:${PORT}/family`);
+  console.log(`  Static Bundle:         ${staticDir}`);
   console.log('----------------------------------------------------------------');
   if (hasGeminiKey) {
-    console.log('  ✨ AI Engine: Google Gemini API (Live Key Active)');
+    console.log('  AI Engine: Google Gemini API (Live Key Active)');
   } else {
-    console.log('  🛡️ AI Engine: Offline Multilingual Rule Engine (Zero-Key Active)');
-    console.log('     [NOTE] GEMINI_API_KEY not set -> Running in 100% offline mode.');
-    console.log('     Tamil, Hindi, Telugu, and Indian English are fully supported!');
+    console.log('  AI Engine: Offline Multilingual Rule Engine (Zero-Key Active)');
   }
   console.log('================================================================\n');
 });

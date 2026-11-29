@@ -1,3 +1,5 @@
+const TEST_PORT = process.env.PORT || 3098;
+process.env.PORT = String(TEST_PORT);
 const http = require('http');
 const { app, server } = require('../server/index');
 
@@ -5,7 +7,7 @@ function makeRequest(path, method = 'GET', postData = null) {
   return new Promise((resolve, reject) => {
     const options = {
       hostname: 'localhost',
-      port: 3000,
+      port: TEST_PORT,
       path,
       method,
       headers: {
@@ -37,16 +39,16 @@ async function testEndpoints() {
     // 1. Root /
     const rootRes = await makeRequest('/');
     console.log(`1. GET / -> Status: ${rootRes.statusCode}`);
-    if (!rootRes.data.includes('VEYA - Elder Voice Companion')) {
-      throw new Error('Root page does not contain VEYA title');
+    if (!rootRes.data.includes('Dawai Saathi')) {
+      throw new Error('Root page does not contain Dawai Saathi title');
     }
-    console.log('   ✓ Real VEYA main screen rendered at root /');
+    console.log('   ✓ Real Dawai Saathi / VEYA main screen rendered at root /');
 
     // 2. /family route
     const familyRes = await makeRequest('/family');
     console.log(`2. GET /family -> Status: ${familyRes.statusCode}`);
-    if (!familyRes.data.includes('VEYA - Family Caregiver Portal')) {
-      throw new Error('Family page does not contain Caregiver Portal');
+    if (!familyRes.data.includes('Dawai Saathi')) {
+      throw new Error('Family page does not render SPA shell');
     }
     console.log('   ✓ Family dashboard rendered at /family');
 

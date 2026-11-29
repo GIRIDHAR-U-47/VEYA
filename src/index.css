@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-main: #090909;
+    --bg-sidebar: #101010;
+    --bg-card: #181818;
+    --bg-elevated: #202020;
+    --border-subtle: #2B2B2B;
+    --text-primary: #FFFFFF;
+    --text-secondary: #A1A1AA;
+    --accent-primary: #0F9B83;
+    --accent-success: #22C55E;
+    --accent-warning: #F59E0B;
+    --accent-emergency: #EF4444;
+    --accent-secondary: #8B5CF6;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #090909;
+    color: #FFFFFF;
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.14);
+    opacity: 0.15;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+}
+
+@keyframes speakPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.35);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 0 42px 8px rgba(139, 92, 246, 0.35);
+  }
+}
+
+.voice-ripple-listening {
+  animation: pulseRing 1.6s ease-in-out infinite;
+}
+
+.voice-ripple-speaking {
+  animation: speakPulse 1.4s ease-in-out infinite;
+}
