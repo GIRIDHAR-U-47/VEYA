@@ -1,0 +1,600 @@
+/* ==========================================================================
+   VEYA DESIGN SYSTEM (Pixel-Perfect Match to Mockups)
+   Warm cream palette (#faf6ee), Deep Teal (#0f766e), Navy text (#1e293b)
+   ========================================================================== */
+
+:root {
+  --bg-cream: #faf6ee;
+  --bg-white: #ffffff;
+  --bg-card-border: #e8dfcf;
+  
+  --primary-teal: #0f766e;
+  --primary-teal-dark: #0b5852;
+  --primary-teal-light: #e6f3f0;
+  --ripple-outer: #e3ece8;
+  --ripple-middle: #b7d7ce;
+  --ripple-inner: #0f766e;
+
+  --text-dark: #1b2838;
+  --text-muted: #5a6b82;
+  --text-subtle: #8a99ad;
+
+  --status-taken: #167a44;
+  --status-pending: #8a5b0f;
+  --status-alert-bg: #fdf2f2;
+  --status-alert-border: #991b1b;
+  --status-alert-btn: #a62020;
+
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-cream);
+  color: var(--text-dark);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-x: hidden;
+}
+
+/* Master Mobile Frame (exact viewport like mobile mockup) */
+.veya-mobile-wrapper {
+  width: 100%;
+  max-width: 440px;
+  min-height: 100vh;
+  padding: 24px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+/* ==========================================================================
+   Top Header & Language Selector
+   ========================================================================== */
+.veya-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding-bottom: 8px;
+}
+
+.veya-logo {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: var(--primary-teal);
+  text-decoration: none;
+}
+
+.lang-selector-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.lang-pill {
+  background: transparent;
+  border: 2px solid var(--primary-teal);
+  color: var(--primary-teal);
+  font-size: 16px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  line-height: 1.2;
+}
+
+.lang-pill.active {
+  background: var(--primary-teal);
+  color: #ffffff;
+  border-color: var(--primary-teal);
+}
+
+.portal-nav-link {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary-teal);
+  text-decoration: none;
+  background: var(--primary-teal-light);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+   Elder Main Screen Content
+   ========================================================================== */
+.elder-main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 22px;
+  padding: 12px 0;
+}
+
+/* Big Headline */
+.reminder-headline {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text-dark);
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+/* Concentric Ripples Microphone Circle */
+.ripple-stage {
+  position: relative;
+  width: 250px;
+  height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 6px 0;
+}
+
+.ripple-outer-circle {
+  position: absolute;
+  width: 246px;
+  height: 246px;
+  border-radius: 50%;
+  background-color: var(--ripple-outer);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.4s ease, opacity 0.4s ease;
+}
+
+.ripple-middle-circle {
+  width: 196px;
+  height: 196px;
+  border-radius: 50%;
+  background-color: var(--ripple-middle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s ease;
+}
+
+.ripple-inner-mic {
+  width: 144px;
+  height: 144px;
+  border-radius: 50%;
+  background-color: var(--ripple-inner);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(15, 118, 110, 0.28);
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  outline: none;
+}
+
+.ripple-inner-mic:active {
+  transform: scale(0.92);
+}
+
+.ripple-mic-svg {
+  width: 60px;
+  height: 60px;
+  fill: #ffffff;
+}
+
+/* Pulse animation when listening */
+.is-listening .ripple-outer-circle {
+  animation: ripple-breathe-outer 1.8s infinite ease-in-out;
+}
+
+.is-listening .ripple-middle-circle {
+  animation: ripple-breathe-middle 1.8s infinite ease-in-out;
+}
+
+.is-speaking .ripple-inner-mic {
+  animation: speaking-gentle-pulse 1.2s infinite ease-in-out;
+}
+
+@keyframes ripple-breathe-outer {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.07); opacity: 1; }
+}
+
+@keyframes ripple-breathe-middle {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes speaking-gentle-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+/* Status Text below Mic */
+.listening-status-text {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--primary-teal);
+  letter-spacing: -0.3px;
+  min-height: 32px;
+}
+
+/* "YOU SAID" Card (Exact to Mockup 1) */
+.you-said-card {
+  width: 100%;
+  background-color: var(--bg-white);
+  border: 1.5px solid var(--bg-card-border);
+  border-radius: 18px;
+  padding: 16px 20px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.you-said-header {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.you-said-transcript {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-dark);
+  line-height: 1.3;
+}
+
+.you-said-status {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--status-taken);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ==========================================================================
+   Bottom Action Bar & Disclaimer (Exact to Mockup 1)
+   ========================================================================== */
+.bottom-footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.type-instead-btn {
+  background-color: transparent;
+  border: 2px solid var(--text-dark);
+  color: var(--text-dark);
+  font-size: 17px;
+  font-weight: 800;
+  padding: 12px 18px;
+  border-radius: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.type-instead-btn:hover {
+  background-color: #f0ebe0;
+}
+
+.doctor-disclaimer-text {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  text-align: right;
+  flex: 1;
+}
+
+/* Type Input Drawer (Collapsible) */
+.type-input-drawer {
+  display: none;
+  width: 100%;
+  margin-top: 8px;
+  gap: 8px;
+}
+
+.type-input-drawer.active {
+  display: flex;
+}
+
+.type-input-box {
+  flex: 1;
+  background: #ffffff;
+  border: 1.5px solid var(--bg-card-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 16px;
+  outline: none;
+  color: var(--text-dark);
+}
+
+.type-send-btn {
+  background: var(--primary-teal);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 0 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Discreet Judge Simulation Bar */
+.judge-sim-bar {
+  background: #f1ebd9;
+  border: 1px dashed #d6cbaf;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.judge-sim-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #786b52;
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+}
+
+.judge-chips-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.judge-chip {
+  background: #ffffff;
+  border: 1px solid #dcd3be;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dark);
+  cursor: pointer;
+  text-align: center;
+}
+
+.judge-chip.urgent {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+/* ==========================================================================
+   FAMILY DASHBOARD (Exact Match to Mockup 2)
+   ========================================================================== */
+.family-wrapper {
+  width: 100%;
+  max-width: 440px;
+  min-height: 100vh;
+  padding: 24px 20px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.family-header-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.family-supertitle {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.family-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.family-maintitle {
+  font-size: 34px;
+  font-weight: 900;
+  color: var(--text-dark);
+  letter-spacing: -0.5px;
+}
+
+/* Dual Metric Stat Cards Grid */
+.dual-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.stat-card-teal {
+  background-color: var(--primary-teal);
+  border-radius: 18px;
+  padding: 18px 16px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.stat-card-teal .stat-num {
+  font-size: 42px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.stat-card-teal .stat-lbl {
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 6px;
+  color: #e6f3f0;
+}
+
+.stat-card-white {
+  background-color: var(--bg-white);
+  border: 1.5px solid var(--bg-card-border);
+  border-radius: 18px;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.stat-card-white .stat-num {
+  font-size: 42px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--text-dark);
+}
+
+.stat-card-white .stat-lbl {
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 6px;
+  color: var(--text-muted);
+}
+
+/* Alert Card (Salmon/Red Box) */
+.alert-card-red {
+  background-color: var(--status-alert-bg);
+  border: 1.5px solid var(--status-alert-border);
+  border-radius: 18px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.alert-card-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--status-alert-border);
+}
+
+.alert-card-desc {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-dark);
+}
+
+.call-amma-btn {
+  background-color: var(--status-alert-btn);
+  color: #ffffff;
+  border: none;
+  font-size: 17px;
+  font-weight: 800;
+  padding: 10px 22px;
+  border-radius: 10px;
+  cursor: pointer;
+  width: fit-content;
+  margin-top: 4px;
+  text-decoration: none;
+  display: inline-block;
+  box-shadow: 0 2px 4px rgba(166, 32, 32, 0.25);
+}
+
+/* Schedule Card (List of medicines) */
+.schedule-card-white {
+  background-color: var(--bg-white);
+  border: 1.5px solid var(--bg-card-border);
+  border-radius: 18px;
+  padding: 10px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.schedule-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid #f1ece1;
+}
+
+.schedule-row:last-child {
+  border-bottom: none;
+}
+
+.schedule-med-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.schedule-status-taken {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--status-taken);
+}
+
+.schedule-status-pending {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--status-pending);
+}
+
+/* Daily Summary (WhatsApp) Card */
+.whatsapp-card-cyan {
+  background-color: var(--primary-teal-light);
+  border-radius: 18px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.whatsapp-card-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: var(--primary-teal);
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.whatsapp-card-body {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text-dark);
+}
+
+.copy-mini-btn {
+  background: var(--primary-teal);
+  color: #ffffff;
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
