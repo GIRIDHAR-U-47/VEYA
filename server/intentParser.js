@@ -47,8 +47,12 @@ const KEYWORD_RULES = {
     'took it', 'taken', 'i took', 'i have taken', 'already took', 'had it', 'swallowed', 'finished', 'done',
     // Tamil
     'saaptuten', 'saapten', 'saaptachu', 'potuten', 'pottuten', 'potachu', 'kudichiten', 'kudichten', 'eduthukuten',
+<<<<<<< Updated upstream
     'சாப்பிட்டேன்', 'சாப்பிட்டாச்சு', 'சாப்பிட்டேன்', 'போட்டுட்டேன்', 'போட்டாச்சு', 'குடிச்சிட்டேன்', 'எடுத்துக்கிட்டேன்', 'மருந்து சாப்பிட்டேன்',
     // Hindi
+=======
+    'சாப்பிட்டேன்', 'சாப்பிட்டு விட்டேன்', 'சாப்பிட்டுவிட்டேன்', 'சாப்பிட்டாச்சு', 'போட்டுட்டேன்', 'போட்டு விட்டேன்', 'போட்டுவிட்டேன்', 'போட்டேன்', 'போட்டாச்சு', 'குடிச்சிட்டேன்', 'எடுத்துக்கிட்டேன்', 'எடுத்துக் கொண்டேன்', 'எடுத்துக்கொண்டேன்', 'மருந்து சாப்பிட்டேன்',
+>>>>>>> Stashed changes
     'kha liya', 'khali', 'khaa li', 'kha li', 'le li', 'le liya', 'peeli', 'pee li', 'ho gaya', 'kha chuki', 'kha chuka',
     'खा लिया', 'खा ली', 'ले ली', 'ले लिया', 'पी ली', 'हो गया', 'दवा खा ली', 'दवा ले ली',
     // Telugu
@@ -84,6 +88,7 @@ const KEYWORD_RULES = {
     'తరువాత', 'మళ్లీ చెప్పు', 'కొంచెం ఆగి'
   ],
 
+<<<<<<< Updated upstream
   NO_FOOD: [
     // English
     'ate no food', 'no food', 'empty stomach', 'haven\'t eaten', 'did not eat', 'nothing in stomach', 'haven\'t had breakfast',
@@ -96,6 +101,16 @@ const KEYWORD_RULES = {
     // Telugu
     'tinaledu', 'annam tinaledu', 'bhojanam cheyaledu', 'khali kadupu', 'tiffin cheyaledu',
     'తినలేదు', 'అన్నం తినలేదు', 'ఖాళీ కడుపు'
+=======
+  NOT_YET: [
+    'not yet', 'not taken', 'didn\'t take', 'did not take', 'haven\'t taken', 'not now', 'have not taken', 'no i did not', 'forgot', 'i forgot', 'missed it',
+    'innum illa', 'innum saapidala', 'innum podala', 'podala', 'saapidala innum', 'marandhutten', 'edukkala',
+    'இன்னும் இல்லை', 'இன்னும் சாப்பிடவில்லை', 'மருந்து சாப்பிடவில்லை', 'மாத்திரை சாப்பிடவில்லை', 'மருந்து போடவில்லை', 'மாத்திரை போடவில்லை', 'மருந்து எடுக்கவில்லை', 'மாத்திரை எடுக்கவில்லை', 'இன்னும் போடல', 'இன்னும் எடுக்கல', 'மாத்திரை போடல', 'மருந்து போடல', 'மருந்து சாப்பிடல', 'போடல', 'எடுக்கல', 'மறந்துட்டேன்',
+    'abhi nahi', 'nahi li', 'nahi liya', 'nahi khaya', 'nahi khayi', 'nahi peeli', 'abhi baki hai', 'bhool gaya', 'bhool gayi', 'dava nahi li',
+    'अभी नहीं', 'नहीं ली', 'नहीं लिया', 'नहीं खाया', 'अभी बाकी है', 'भूल गया', 'भूल गई', 'दवा नहीं ली',
+    'inka ledu', 'vesukoledu', 'tinaledu inka', 'inka teesukoledu', 'marchipoyanu',
+    'ఇంకా లేదు', 'వేసుకోలేదు', 'ఇంకా తీసుకోలేదు', 'మర్చిపోయాను'
+>>>>>>> Stashed changes
   ],
 
   CONFIRM_YES: [

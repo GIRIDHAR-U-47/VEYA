@@ -50,7 +50,528 @@ router.delete('/medicines/:id', (req, res) => {
   res.json({ success: true, medicines: remaining });
 });
 
+<<<<<<< Updated upstream
 // 4. Speech Analysis / Intent Parsing Endpoint
+=======
+router.put('/auth/settings', requireAuth, (req, res) => {
+  const updated = db.updateCaregiverSettings(req.caregiver.id, req.body);
+  res.json({ caregiver: updated });
+});
+
+router.post('/auth/forgot-password', (req, res) => {
+  const { email } = req.body;
+  if (!email) return res.status(400).json({ error: 'Please enter your registered email address.' });
+  res.json({
+    success: true,
+    message: `If an account exists for ${email}, password reset instructions have been prepared (prototype mode: use Demo Login or register a new caregiver account).`
+  });
+});
+
+// -------------------- 3. CAREGIVER DASHBOARD --------------------
+router.get('/dashboard', requireAuth, (req, res) => {
+  res.json(db.getDashboardOverview(req.caregiver.id));
+});
+
+// -------------------- 4. PARENTS MANAGEMENT --------------------
+router.get('/parents', requireAuth, (req, res) => {
+  res.json({ parents: db.getParents(req.caregiver.id) });
+});
+
+router.post('/parents', requireAuth, upload.single('photo'), (req, res) => {
+  const body = req.body;
+  if (!body.fullName || !body.fullName.trim()) {
+    return res.status(400).json({ error: 'Parent full name is required.' });
+  }
+  const photoUrl = req.file ? `/uploads/${req.file.filename}` : body.photoUrl || '';
+  const parent = db.addParent(req.caregiver.id, { ...body, photoUrl });
+  res.status(201).json({ parent });
+});
+
+router.get('/parents/:id', requireAuth, (req, res) => {
+  const parent = db.getParents(req.caregiver.id).find((p) => p.id === req.params.id);
+  if (!parent) return res.status(404).json({ error: 'Parent not found.' });
+
+  const medicines = db.getMedicines(req.caregiver.id, parent.id);
+  const prescriptions = db.getPrescriptions(req.caregiver.id, parent.id);
+  const reminders = db.getReminders(req.caregiver.id, parent.id);
+  const voiceHistory = db.getVoiceHistory(req.caregiver.id, parent.id);
+  const alerts = db.getAlerts(req.caregiver.id, parent.id);
+  const contacts = db.getEmergencyContacts(req.caregiver.id, parent.id);
+  const reports = db.getReports(req.caregiver.id, 'weekly');
+
+  res.json({
+    parent,
+    medicines,
+    prescriptions,
+    reminders,
+    voiceHistory,
+    alerts,
+    contacts,
+    adherence: reports.parentComparison.find((c) => c.parentId === parent.id) || { adherence: 0, total: 0, taken: 0, missed: 0 }
+  });
+});
+
+router.put('/parents/:id', requireAuth, upload.single('photo'), (req, res) => {
+  const updates = { ...req.body };
+  if (req.file) updates.photoUrl = `/uploads/${req.file.filename}`;
+  if (typeof updates.medicalConditions === 'string') {
+    updates.medicalConditions = updates.medicalConditions.split(',').map((s) => s.trim()).filter(Boolean);
+  }
+  const updated = db.updateParent(req.caregiver.id, req.params.id, updates);
+  if (!updated) return res.status(404).json({ error: 'Parent not found.' });
+  res.json({ parent: updated });
+});
+
+router.patch('/parents/:id/deactivate', requireAuth, (req, res) => {
+  const updated = db.updateParent(req.caregiver.id, req.params.id, { isActive: Boolean(req.body.isActive) });
+  if (!updated) return res.status(404).json({ error: 'Parent not found.' });
+  res.json({ parent: updated });
+});
+
+// -------------------- 5. MEDICINES MANAGEMENT --------------------
+router.get('/medicines', requireAuth, (req, res) => {
+  const parentId = req.query.parentId || null;
+  res.json({ medicines: db.getMedicines(req.caregiver.id, parentId) });
+});
+
+router.post('/medicines', requireAuth, upload.single('prescriptionFile'), (req, res) => {
+  const { parentId, name } = req.body;
+  if (!parentId || !name || !name.trim()) {
+    return res.status(400).json({ error: 'Parent and medicine name are required.' });
+  }
+  const parentExists = db.getParents(req.caregiver.id).some((p) => p.id === parentId);
+  if (!parentExists) return res.status(404).json({ error: 'Selected parent not found.' });
+
+  const payload = { ...req.body };
+  if (req.file) {
+    payload.prescriptionFileName = req.file.originalname;
+    payload.prescriptionFileUrl = `/uploads/${req.file.filename}`;
+  }
+  if (typeof payload.verifiedAgainstPrescription === 'string') {
+    payload.verifiedAgainstPrescription = payload.verifiedAgainstPrescription === 'true';
+  }
+
+  const medicine = db.addMedicine(req.caregiver.id, payload);
+  res.status(201).json({ medicine });
+});
+
+router.put('/medicines/:id', requireAuth, upload.single('prescriptionFile'), (req, res) => {
+  const updates = { ...req.body };
+  if (req.file) {
+    updates.prescriptionFileName = req.file.originalname;
+    updates.prescriptionFileUrl = `/uploads/${req.file.filename}`;
+  }
+  if (typeof updates.verifiedAgainstPrescription === 'string') {
+    updates.verifiedAgainstPrescription = updates.verifiedAgainstPrescription === 'true';
+  }
+  const medicine = db.updateMedicine(req.caregiver.id, req.params.id, updates);
+  if (!medicine) return res.status(404).json({ error: 'Medicine not found.' });
+  res.json({ medicine });
+});
+
+router.delete('/medicines/:id', requireAuth, (req, res) => {
+  const deleted = db.deleteMedicine(req.caregiver.id, req.params.id);
+  if (!deleted) return res.status(404).json({ error: 'Medicine not found.' });
+  res.json({ success: true });
+});
+
+// -------------------- 6. PRESCRIPTIONS MANAGEMENT --------------------
+function extractPrototypeOcr(fileName, notes = '') {
+  const combined = `${fileName} ${notes}`.toLowerCase();
+  const candidates = [];
+  if (combined.includes('metformin') || combined.includes('sugar') || combined.includes('diab')) {
+    candidates.push({ name: 'Sugar Tablet (Metformin)', strength: '500mg', dosage: '1 tablet', foodInstruction: 'After food', frequency: 'Daily' });
+  }
+  if (combined.includes('amlodipine') || combined.includes('telmisartan') || combined.includes('bp')) {
+    candidates.push({ name: 'BP Tablet (Amlodipine)', strength: '5mg', dosage: '1 tablet', foodInstruction: 'After food', frequency: 'Daily' });
+  }
+  if (combined.includes('atorvastatin') || combined.includes('heart') || combined.includes('cardiac')) {
+    candidates.push({ name: 'Heart Tablet (Atorvastatin)', strength: '10mg', dosage: '1 tablet', foodInstruction: 'After food', frequency: 'Daily' });
+  }
+  if (candidates.length === 0) {
+    candidates.push({ name: 'Prescribed Medicine (Review Name)', strength: 'As prescribed', dosage: '1 tablet', foodInstruction: 'After food', frequency: 'Daily' });
+  }
+  return {
+    ocrExtractedText: `Draft extraction from ${fileName}: ${candidates.map((c) => `${c.name} ${c.strength} (${c.foodInstruction})`).join('; ')}. Caregiver verification required before activation.`,
+    ocrMedicines: candidates
+  };
+}
+
+router.get('/prescriptions', requireAuth, (req, res) => {
+  res.json({ prescriptions: db.getPrescriptions(req.caregiver.id, req.query.parentId || null) });
+});
+
+router.post('/prescriptions/upload', requireAuth, upload.single('file'), (req, res) => {
+  const { parentId, notes = '', runOcr = 'true' } = req.body;
+  if (!parentId) return res.status(400).json({ error: 'Please select a parent for this prescription.' });
+  if (!req.file) return res.status(400).json({ error: 'Please select a PDF, JPG, JPEG, or PNG file.' });
+
+  const parentExists = db.getParents(req.caregiver.id).some((p) => p.id === parentId);
+  if (!parentExists) return res.status(404).json({ error: 'Selected parent not found.' });
+
+  const ocr = runOcr === 'true' ? extractPrototypeOcr(req.file.originalname, notes) : { ocrExtractedText: '', ocrMedicines: [] };
+
+  const prescription = db.addPrescription(req.caregiver.id, {
+    parentId,
+    fileName: req.file.originalname,
+    fileUrl: `/uploads/${req.file.filename}`,
+    fileType: req.file.mimetype,
+    notes,
+    ocrExtractedText: ocr.ocrExtractedText,
+    ocrMedicines: ocr.ocrMedicines,
+    verified: false
+  });
+
+  res.status(201).json({ prescription });
+});
+
+router.post('/prescriptions/:id/verify', requireAuth, (req, res) => {
+  const result = db.verifyPrescription(req.caregiver.id, req.params.id, req.body);
+  if (!result) return res.status(404).json({ error: 'Prescription not found.' });
+  res.json(result);
+});
+
+// -------------------- 7. REMINDER SCHEDULES --------------------
+router.get('/reminders', requireAuth, (req, res) => {
+  res.json({ reminders: db.getReminders(req.caregiver.id, req.query.parentId || null) });
+});
+
+router.post('/reminders', requireAuth, (req, res) => {
+  const reminder = db.addReminder(req.caregiver.id, req.body);
+  if (!reminder) return res.status(400).json({ error: 'Valid parent and medicine are required to create a reminder.' });
+  res.status(201).json({ reminder });
+});
+
+router.put('/reminders/:id', requireAuth, (req, res) => {
+  const reminder = db.updateReminder(req.caregiver.id, req.params.id, req.body);
+  if (!reminder) return res.status(404).json({ error: 'Reminder not found.' });
+  res.json({ reminder });
+});
+
+router.delete('/reminders/:id', requireAuth, (req, res) => {
+  const deleted = db.deleteReminder(req.caregiver.id, req.params.id);
+  if (!deleted) return res.status(404).json({ error: 'Reminder not found.' });
+  res.json({ success: true });
+});
+
+router.post('/reminders/:id/trigger', requireAuth, (req, res) => {
+  const reminder = db.triggerTestReminder(req.caregiver.id, req.params.id);
+  if (!reminder) return res.status(404).json({ error: 'Reminder not found.' });
+  res.json({ success: true, reminder, message: 'Reminder queued for the Parent Voice Interface.' });
+});
+
+// -------------------- 8. PARENT VOICE INTERFACE (SHARED DB) --------------------
+function buildReminderPrompt({ parent, medicine, language }) {
+  const honorific = parent.relationship === 'Father'
+    ? (language === 'ta-IN' ? 'அப்பா' : language === 'hi-IN' ? 'बाबूजी' : language === 'te-IN' ? 'నాన్న' : 'Appa')
+    : (language === 'ta-IN' ? 'அம்மா' : language === 'hi-IN' ? 'अम्मा' : language === 'te-IN' ? 'అమ్మా' : 'Amma');
+  const medName = medicine ? medicine.name : 'medicine';
+  const food = medicine?.foodInstruction ? ` (${medicine.foodInstruction})` : '';
+
+  if (language === 'ta-IN') {
+    return `${honorific}, உங்கள் ${medName}${food} மாத்திரை சாப்பிடும் நேரம் இது. மாத்திரை சாப்பிட்டீர்களா?`;
+  }
+  if (language === 'hi-IN') {
+    return `${honorific}, आपकी ${medName}${food} दवा का समय हो गया है। क्या आपने दवा ली?`;
+  }
+  if (language === 'te-IN') {
+    return `${honorific}, మీ ${medName}${food} మందులు వేసుకునే సమయం అయింది. మీరు మందులు వేసుకున్నారా?`;
+  }
+  return `${honorific}, it is time for your ${medName}${food}. Did you take it?`;
+}
+
+function buildPromptsMap(parent, medicines, language) {
+  const map = {};
+  (medicines || []).forEach((m) => {
+    map[m.id] = buildReminderPrompt({ parent, medicine: m, language });
+  });
+  return map;
+}
+
+router.get('/voice/context', optionalAuth, (req, res) => {
+  const parentId = req.query.parentId || null;
+  const requestedMedId = req.query.medicineId || null;
+  const caregiverId = req.caregiver ? req.caregiver.id : null;
+  const ctx = db.getParentVoiceContext(parentId, caregiverId);
+  if (!ctx) {
+    return res.status(404).json({ error: 'No parent profile found. Add a parent in the Family Dashboard first.' });
+  }
+
+  const language = ctx.parent.preferredLanguage || 'ta-IN';
+  const targetMed = (requestedMedId && ctx.medicines.find((m) => m.id === requestedMedId)) || ctx.activeMedicine;
+  const reminderPrompt = buildReminderPrompt({
+    parent: ctx.parent,
+    medicine: targetMed,
+    language
+  });
+
+  res.json({
+    ...ctx,
+    reminderPrompt,
+    promptsByMedicine: buildPromptsMap(ctx.parent, ctx.medicines, language)
+  });
+});
+
+router.post('/voice/clear-trigger', (req, res) => {
+  if (req.body.reminderId) {
+    db.clearManualTrigger(req.body.reminderId);
+  }
+  res.json({ success: true });
+});
+
+function findMentionedMedicine(text, medicines = []) {
+  const q = (text || '').toLowerCase();
+  if (!q || medicines.length <= 1) return null;
+
+  const aliases = [
+    { match: ['night', 'இரவு', 'रात'], keywords: ['night'] },
+    { match: ['bp', 'blood pressure', 'amlodipine', 'telmisartan', 'பிபி', 'रक्तचाप', 'बीपी'], keywords: ['bp', 'amlodipine', 'telmisartan'] },
+    { match: ['sugar', 'diabetes', 'metformin', 'சுகர்', 'சர்க்கரை', 'शुगर', 'मधुमेह'], keywords: ['sugar', 'metformin'] },
+    { match: ['heart', 'cardiac', 'atorvastatin', 'கொலஸ்ட்ரால்', 'இதய', 'दिल'], keywords: ['heart', 'atorvastatin'] }
+  ];
+
+  // Direct full or partial name match first
+  const direct = medicines.find((m) => q.includes(m.name.toLowerCase()));
+  if (direct) return direct;
+
+  for (const rule of aliases) {
+    if (rule.match.some((t) => q.includes(t))) {
+      const hit = medicines.find((m) => rule.keywords.some((k) => m.name.toLowerCase().includes(k)));
+      if (hit) return hit;
+    }
+  }
+  return null;
+}
+
+router.post('/voice/submit', optionalAuth, async (req, res) => {
+  try {
+    const {
+      parentId,
+      medicineId,
+      reminderId,
+      text = '',
+      language = 'ta-IN',
+      consentGranted = true
+    } = req.body;
+
+    const ctx = db.getParentVoiceContext(parentId, req.caregiver ? req.caregiver.id : null);
+    if (!ctx) {
+      return res.status(404).json({ error: 'Parent profile not found.' });
+    }
+
+    const parent = ctx.parent;
+    const mentionedMed = findMentionedMedicine(text, ctx.medicines);
+    const medicine = mentionedMed || (medicineId && ctx.medicines.find((m) => m.id === medicineId)) || ctx.activeMedicine;
+    const matchedReminder = mentionedMed
+      ? ctx.reminders.find((r) => r.medicineId === mentionedMed.id)
+      : (reminderId ? ctx.reminders.find((r) => r.id === reminderId) : ctx.activeReminder);
+
+    const honorific = parent.relationship === 'Father' ? 'Appa' : 'Amma';
+    const medName = medicine ? medicine.name : 'medicine';
+    const reminderPrompt = buildReminderPrompt({ parent, medicine, language });
+
+    const parsed = await parseSpeechInput(text, {
+      language,
+      context: 'reminder',
+      patientName: honorific
+    });
+
+    const spokenText = buildLocalizedVoiceReply(parsed.intent, {
+      language,
+      honorific,
+      medicineName: medName,
+      reminderPrompt,
+      savedNotes: medicine ? `${medicine.foodInstruction}. ${medicine.additionalInstructions || ''}`.trim() : '',
+      rawText: text
+    });
+
+    const statusLabelMap = {
+      [PRD_INTENTS.DOSE_TAKEN]: 'Taken',
+      [PRD_INTENTS.DOSE_NOT_TAKEN]: 'Not taken',
+      [PRD_INTENTS.DELAY_REQUESTED]: 'Delayed',
+      [PRD_INTENTS.FOOD_NOT_EATEN]: 'Delayed (No food)',
+      [PRD_INTENTS.REPORT_SYMPTOM]: 'Health Alert Logged',
+      [PRD_INTENTS.ASK_MEDICINE_QUESTION]: 'Question Answered',
+      [PRD_INTENTS.REPEAT_REQUESTED]: 'Repeated Reminder',
+      [PRD_INTENTS.UNKNOWN_RESPONSE]: 'Unclear Response'
+    };
+
+    const recorded = db.recordVoiceSubmission({
+      parentId: parent.id,
+      medicineId: medicine ? medicine.id : null,
+      reminderId: matchedReminder ? matchedReminder.id : (reminderId || null),
+      language,
+      recognizedText: text,
+      detectedIntent: parsed.prdIntent,
+      spokenResponse: spokenText,
+      confirmationStatus: statusLabelMap[parsed.prdIntent] || 'Recorded',
+      consentGranted,
+      engine: parsed.engine,
+      severity: parsed.severity || 'warning'
+    });
+
+    const updatedContext = db.getParentVoiceContext(parent.id, parent.caregiverId);
+
+    res.json({
+      success: true,
+      intent: parsed.prdIntent,
+      legacyIntent: parsed.intent,
+      isEmergency: parsed.isEmergency,
+      severity: parsed.severity,
+      spokenText,
+      confirmationStatus: statusLabelMap[parsed.prdIntent] || 'Recorded',
+      engine: parsed.engine,
+      interaction: recorded.interaction,
+      updatedDose: recorded.updatedDose,
+      createdAlert: recorded.createdAlert,
+      updatedContext: updatedContext ? {
+        ...updatedContext,
+        reminderPrompt: buildReminderPrompt({
+          parent: updatedContext.parent,
+          medicine: updatedContext.activeMedicine,
+          language
+        }),
+        promptsByMedicine: buildPromptsMap(updatedContext.parent, updatedContext.medicines, language)
+      } : null
+    });
+  } catch (err) {
+    console.error('[Voice Submit Error]', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.patch('/voice/parent-language', optionalAuth, (req, res) => {
+  const { parentId, language } = req.body;
+  const parent = db.getParentById(parentId);
+  if (!parent) return res.status(404).json({ error: 'Parent not found.' });
+  const updated = db.updateParent(parent.caregiverId, parent.id, { preferredLanguage: language });
+  const updatedContext = db.getParentVoiceContext(parent.id, parent.caregiverId);
+  res.json({
+    parent: updated,
+    updatedContext: updatedContext ? {
+      ...updatedContext,
+      reminderPrompt: buildReminderPrompt({
+        parent: updatedContext.parent,
+        medicine: updatedContext.activeMedicine,
+        language
+      }),
+      promptsByMedicine: buildPromptsMap(updatedContext.parent, updatedContext.medicines, language)
+    } : null
+  });
+});
+
+router.patch('/voice/parent-preferences', optionalAuth, (req, res) => {
+  const { parentId, transcriptConsent } = req.body;
+  const parent = db.getParentById(parentId);
+  if (!parent) return res.status(404).json({ error: 'Parent not found.' });
+  const updated = db.updateParent(parent.caregiverId, parent.id, {
+    reminderPreferences: {
+      ...(parent.reminderPreferences || {}),
+      transcriptConsent: Boolean(transcriptConsent)
+    }
+  });
+  res.json({ parent: updated });
+});
+
+router.patch('/doses/:id/status', requireAuth, (req, res) => {
+  const { status } = req.body;
+  if (!['pending', 'taken', 'delayed', 'not_taken', 'missed'].includes(status)) {
+    return res.status(400).json({ error: 'Invalid dose status.' });
+  }
+  const dose = db.updateDoseStatus(req.caregiver.id, req.params.id, status);
+  if (!dose) return res.status(404).json({ error: 'Dose log not found.' });
+  res.json({ dose });
+});
+
+router.get('/voice/history', requireAuth, (req, res) => {
+  const parents = db.getParents(req.caregiver.id);
+  const medicines = db.getMedicines(req.caregiver.id);
+  const history = db.getVoiceHistory(req.caregiver.id, req.query.parentId || null).map((v) => ({
+    ...v,
+    parentName: parents.find((p) => p.id === v.parentId)?.fullName || 'Parent',
+    medicineName: medicines.find((m) => m.id === v.medicineId)?.name || 'General'
+  }));
+  res.json({ history });
+});
+
+// -------------------- 9. HEALTH ALERTS & CONTACTS --------------------
+router.get('/alerts', requireAuth, (req, res) => {
+  const parents = db.getParents(req.caregiver.id);
+  const alerts = db.getAlerts(req.caregiver.id, req.query.parentId || null).map((a) => {
+    const parent = parents.find((p) => p.id === a.parentId);
+    return {
+      ...a,
+      parentName: parent ? parent.fullName : 'Parent',
+      parentRelationship: parent ? parent.relationship : '',
+      parentPhone: parent ? parent.mobileNumber : ''
+    };
+  });
+  res.json({ alerts });
+});
+
+router.post('/alerts', requireAuth, (req, res) => {
+  const { parentId, symptom, severity = 'warning' } = req.body;
+  if (!parentId || !symptom) return res.status(400).json({ error: 'Parent and symptom description are required.' });
+  const alert = db.createManualAlert(req.caregiver.id, { parentId, symptom, severity });
+  res.status(201).json({ alert });
+});
+
+router.patch('/alerts/:id/status', requireAuth, (req, res) => {
+  const { status } = req.body;
+  if (!['open', 'acknowledged', 'resolved'].includes(status)) {
+    return res.status(400).json({ error: 'Invalid status.' });
+  }
+  const alert = db.updateAlertStatus(req.caregiver.id, req.params.id, status);
+  if (!alert) return res.status(404).json({ error: 'Alert not found.' });
+  res.json({ alert });
+});
+
+router.get('/contacts', requireAuth, (req, res) => {
+  const parents = db.getParents(req.caregiver.id);
+  const contacts = db.getEmergencyContacts(req.caregiver.id, req.query.parentId || null).map((c) => ({
+    ...c,
+    parentName: parents.find((p) => p.id === c.parentId)?.fullName || 'Parent'
+  }));
+  res.json({ contacts });
+});
+
+router.post('/contacts', requireAuth, (req, res) => {
+  const { parentId, name, phone } = req.body;
+  if (!parentId || !name || !phone) {
+    return res.status(400).json({ error: 'Parent, contact name, and phone number are required.' });
+  }
+  const contact = db.addEmergencyContact(req.caregiver.id, req.body);
+  res.status(201).json({ contact });
+});
+
+router.delete('/contacts/:id', requireAuth, (req, res) => {
+  const deleted = db.deleteEmergencyContact(req.caregiver.id, req.params.id);
+  if (!deleted) return res.status(404).json({ error: 'Contact not found.' });
+  res.json({ success: true });
+});
+
+// -------------------- 10. NOTIFICATIONS & REPORTS --------------------
+router.get('/notifications', requireAuth, (req, res) => {
+  const notifications = db.getNotifications(req.caregiver.id);
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+  res.json({ notifications, unreadCount });
+});
+
+router.patch('/notifications/:id/read', requireAuth, (req, res) => {
+  db.markNotificationRead(req.caregiver.id, req.params.id);
+  res.json({ success: true });
+});
+
+router.get('/reports', requireAuth, (req, res) => {
+  const range = ['daily', 'weekly', 'monthly'].includes(req.query.range) ? req.query.range : 'weekly';
+  res.json(db.getReports(req.caregiver.id, range));
+});
+
+// -------------------- 11. LEGACY COMPATIBILITY ENDPOINTS --------------------
+router.get('/profile', (req, res) => res.json(store.getProfile()));
+router.post('/profile', (req, res) => res.json({ success: true, profile: store.updateProfile(req.body) }));
+
+>>>>>>> Stashed changes
 router.post('/parse-speech', async (req, res) => {
   try {
     const { text, language = 'ta-IN', context = 'reminder' } = req.body;
