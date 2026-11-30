@@ -14,6 +14,7 @@ import {
   MessageCircleHeart,
   Check,
   ChevronRight,
+  Sparkles,
 } from 'lucide-react';
 import { AppState, Medicine } from '../types';
 import { LanguageCode } from '../App';
@@ -29,6 +30,7 @@ import {
   speakText,
   stopSpeaking,
   processVoiceIntent,
+  getAgentCheckInPrompt,
 } from '../services/voice';
 
 interface ParentHomeProps {
@@ -37,32 +39,95 @@ interface ParentHomeProps {
   language: LanguageCode;
 }
 
-const LANG_COPY: Record<
+const LANG_UI: Record<
   LanguageCode,
   {
+    greeting: string;
+    headlinePending: (medName: string) => string;
+    headlineDone: string;
     listening: string;
+    speaking: string;
     tapPrompt: string;
+    tapMicSub: string;
+    askRoutineBtn: string;
     typeInstead: string;
+    hideKeyboard: string;
+    typePlaceholder: string;
+    sendBtn: string;
+    takenBtn: string;
+    allTakenBtn: string;
     disclaimer: string;
+    quickReplies: { label: string; query: string; isEmergency?: boolean }[];
   }
 > = {
   ta: {
-    listening: 'Listening... please speak (Vanakkam!)',
-    tapPrompt: 'Tap microphone to talk to VEYA',
+    greeting: 'வணக்கம், அம்மா! 🙏',
+    headlinePending: (med) => `அம்மா, உங்க ${med} மாத்திரை போட வேண்டிய நேரம்.`,
+    headlineDone: 'அம்மா, இன்னைக்கு எல்லா மாத்திரையும் போட்டாச்சு!',
+    listening: 'கேட்கிறேன்... அம்மா பேசுங்க',
+    speaking: 'VEYA பேசுகிறது...',
+    tapPrompt: 'பேச மைக்ரோஃபோனை அழுத்துங்க',
+    tapMicSub: 'Tap “Talk to VEYA”',
+    askRoutineBtn: '🎙️ அம்மாவிடம் கேளுங்க (Check-In)',
     typeInstead: 'Type instead',
+    hideKeyboard: 'Hide keyboard',
+    typePlaceholder: 'இங்கே டைப் செய்யவும் (உதா: போட்டுட்டேன்)...',
+    sendBtn: 'அனுப்பு',
+    takenBtn: 'நான் போட்டுட்டேன் (I Have Taken It)',
+    allTakenBtn: 'இன்னைக்கு எல்லாம் போட்டாச்சு',
     disclaimer: 'VEYA is not a doctor.\nAsk your doctor about dosage.',
+    quickReplies: [
+      { label: '✅ ஆமாம், போட்டுட்டேன்', query: 'ஆமாம், மாத்திரை போட்டுட்டேன்' },
+      { label: '⏳ இல்ல, இன்னும் போடல', query: 'இல்ல, இன்னும் போடல' },
+      { label: '💊 அடுத்த மாத்திரை என்ன?', query: 'அடுத்த மாத்திரை என்ன?' },
+      { label: '🚨 உதவி வேணும்', query: 'உதவி வேணும்', isEmergency: true },
+    ],
   },
   hi: {
-    listening: 'Listening... please speak (Namaste!)',
-    tapPrompt: 'Tap microphone to talk to VEYA',
+    greeting: 'नमस्ते, अम्मा! 🙏',
+    headlinePending: (med) => `अम्मा, आपकी ${med} दवा लेने का समय हो गया है।`,
+    headlineDone: 'अम्मा, आज की सारी दवाइयाँ पूरी हो गईं!',
+    listening: 'सुन रही हूँ... अम्मा बोलिए',
+    speaking: 'VEYA बोल रही है...',
+    tapPrompt: 'बात करने के लिए माइक दबाएँ',
+    tapMicSub: 'Tap “Talk to VEYA”',
+    askRoutineBtn: '🎙️ अम्मा से पूछें (AI Check-In)',
     typeInstead: 'Type instead',
+    hideKeyboard: 'Hide keyboard',
+    typePlaceholder: 'यहाँ लिखें (जैसे: हाँ ले ली)...',
+    sendBtn: 'भेजें',
+    takenBtn: 'मैंने दवा ले ली (I Have Taken It)',
+    allTakenBtn: 'आज की सारी दवाइयाँ हो गईं',
     disclaimer: 'VEYA is not a doctor.\nAsk your doctor about dosage.',
+    quickReplies: [
+      { label: '✅ हाँ, मैंने ले ली', query: 'हाँ, मैंने दवा ले ली' },
+      { label: '⏳ नहीं, अभी नहीं ली', query: 'नहीं, अभी नहीं ली' },
+      { label: '💊 अगली दवा कौन सी है?', query: 'अगली दवा कौन सी है?' },
+      { label: '🚨 मदद चाहिए', query: 'मदद चाहिए', isEmergency: true },
+    ],
   },
   en: {
+    greeting: 'Vanakkam, Amma! 🙏',
+    headlinePending: (med) => `Amma, it is time for your ${med}.`,
+    headlineDone: 'Amma, all your tablets are taken today!',
     listening: 'Listening... please speak',
+    speaking: 'VEYA is speaking...',
     tapPrompt: 'Tap microphone to talk to VEYA',
+    tapMicSub: 'Tap “Talk to VEYA”',
+    askRoutineBtn: '🎙️ VEYA Check-In (Ask Amma)',
     typeInstead: 'Type instead',
+    hideKeyboard: 'Hide keyboard',
+    typePlaceholder: 'Type to VEYA (e.g. Yes I took it / Not yet)...',
+    sendBtn: 'Send',
+    takenBtn: 'I Have Taken It',
+    allTakenBtn: 'All Taken Today',
     disclaimer: 'VEYA is not a doctor.\nAsk your doctor about dosage.',
+    quickReplies: [
+      { label: '✅ Yes, I took it', query: 'Yes, I took my medicine' },
+      { label: '⏳ No, not yet', query: 'No, not yet' },
+      { label: '💊 What is my next tablet?', query: 'What is my next medicine?' },
+      { label: '🚨 I need help', query: 'Help me', isEmergency: true },
+    ],
   },
 };
 
@@ -74,8 +139,8 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [transcript, setTranscript] = useState<string>('');
-  const [veyaReply, setVeyaReply] = useState<string>(
-    'Vanakkam Amma! Tap the microphone to talk, or tap “I have taken it” after your tablet.'
+  const [veyaReply, setVeyaReply] = useState<string>(() =>
+    getAgentCheckInPrompt(appState, language)
   );
   const [micError, setMicError] = useState<string | null>(null);
   const [showTypeBox, setShowTypeBox] = useState<boolean>(false);
@@ -85,15 +150,34 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
 
   const recognitionRef = useRef<any>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const prevLangRef = useRef<LanguageCode>(language);
 
   const nextMedicine = appState.medicines.find((m) => m.status === 'pending');
   const takenCount = appState.medicines.filter((m) => m.status === 'taken').length;
   const totalCount = appState.medicines.length;
   const progressPercent = totalCount > 0 ? Math.round((takenCount / totalCount) * 100) : 0;
   const allTaken = !nextMedicine && totalCount > 0;
-  const copy = LANG_COPY[language];
+  const ui = LANG_UI[language];
 
-  // Initialize Speech Recognition
+  // When user switches language (தமிழ் / हिंदी / EN), update VEYA's natural prompt and speak in that language!
+  useEffect(() => {
+    if (prevLangRef.current !== language) {
+      prevLangRef.current = language;
+      const checkInText = getAgentCheckInPrompt(appState, language);
+      setVeyaReply(checkInText);
+      setTranscript('');
+      setJustConfirmedMed(null);
+      speakText(
+        checkInText,
+        language,
+        () => setIsSpeaking(true),
+        () => setIsSpeaking(false),
+        () => setIsSpeaking(false)
+      );
+    }
+  }, [language, appState]);
+
+  // Initialize Speech Recognition in the selected language
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -101,7 +185,7 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
         const recognition = new SpeechRecognition();
         recognition.continuous = false;
         recognition.interimResults = false;
-        recognition.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
+        recognition.lang = language === 'ta' ? 'ta-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
 
         recognition.onstart = () => {
           setIsListening(true);
@@ -117,10 +201,10 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
         recognition.onerror = (event: any) => {
           setIsListening(false);
           if (event.error === 'not-allowed') {
-            setMicError('Microphone blocked. Tap “Type instead” or quick buttons below.');
+            setMicError('Microphone blocked. Tap any quick reply below or “Type instead”.');
             setShowTypeBox(true);
           } else {
-            setMicError(`Voice input paused (${event.error}). Use “Type instead” or tap mic again.`);
+            setMicError(`Voice input paused (${event.error}). Tap a quick reply or mic again.`);
           }
         };
 
@@ -147,7 +231,7 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
   const handleProcessVoiceQuery = (query: string) => {
     if (!query.trim()) return;
 
-    const res = processVoiceIntent(query, appState);
+    const res = processVoiceIntent(query, appState, language);
     setVeyaReply(res.replyText);
 
     if (res.newState) {
@@ -155,12 +239,42 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
     }
     if (res.targetMedicine && res.actionTaken === 'dose_marked') {
       setJustConfirmedMed(res.targetMedicine);
+    } else if (res.actionTaken === 'dose_not_yet') {
+      setJustConfirmedMed(null);
     }
 
     speakText(
       res.replyText,
+      language,
       () => setIsSpeaking(true),
       () => setIsSpeaking(false),
+      () => setIsSpeaking(false)
+    );
+  };
+
+  // VEYA AI Agent proactive check-in: Speaks naturally asking Amma if she took her medicine, then listens!
+  const handleAgentCheckIn = () => {
+    setMicError(null);
+    stopSpeaking();
+    const checkInText = getAgentCheckInPrompt(appState, language);
+    setVeyaReply(checkInText);
+    setTranscript('');
+
+    speakText(
+      checkInText,
+      language,
+      () => setIsSpeaking(true),
+      () => {
+        setIsSpeaking(false);
+        // After VEYA finishes asking, automatically open mic so Amma can answer naturally!
+        if (isSpeechRecognitionSupported() && recognitionRef.current) {
+          try {
+            recognitionRef.current.start();
+          } catch {
+            // ignore if mic cannot auto-start without gesture
+          }
+        }
+      },
       () => setIsSpeaking(false)
     );
   };
@@ -171,7 +285,7 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
     setIsSpeaking(false);
 
     if (!isSpeechRecognitionSupported()) {
-      setMicError('Voice recognition unavailable in this browser. Use “Type instead” below!');
+      setMicError('Voice recognition unavailable in this browser. Tap a quick reply below!');
       setShowTypeBox(true);
       return;
     }
@@ -186,7 +300,7 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
         }
       } catch (err) {
         setIsListening(false);
-        setMicError('Microphone busy. Use “Type instead” or quick buttons below.');
+        setMicError('Microphone busy. Use quick replies or “Type instead”.');
         setShowTypeBox(true);
       }
     }
@@ -202,23 +316,41 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
 
   const handleConfirmNextTaken = () => {
     stopSpeaking();
+    const query =
+      language === 'ta'
+        ? 'ஆமாம், மாத்திரை போட்டுட்டேன்'
+        : language === 'hi'
+        ? 'हाँ, मैंने दवा ले ली'
+        : 'Yes, I have taken it';
+    setTranscript(query);
     const res = markNextPendingMedicineTaken();
     if (res.updatedMedicine) {
       onStateChange(res.state);
       setJustConfirmedMed(res.updatedMedicine);
-      setTranscript('I have taken it.');
-      const text = `Wonderful, Amma! I have marked your ${res.updatedMedicine.name} as taken.`;
-      setVeyaReply(text);
+      const reply =
+        language === 'ta'
+          ? `ரொம்ப நல்லது அம்மா! ${res.updatedMedicine.name} போட்டுட்டீங்கனு குறிச்சுட்டேன். கொஞ்சம் தண்ணி குடிங்க.`
+          : language === 'hi'
+          ? `बहुत बढ़िया अम्मा! मैंने ${res.updatedMedicine.name} को दर्ज कर लिया है। थोड़ा पानी पी लीजिए।`
+          : `Wonderful, Amma! I have marked your ${res.updatedMedicine.name} as taken. Please drink some water.`;
+      setVeyaReply(reply);
       speakText(
-        text,
+        reply,
+        language,
         () => setIsSpeaking(true),
         () => setIsSpeaking(false)
       );
     } else {
-      const text = 'Amma, all your scheduled medicines for today are already taken!';
-      setVeyaReply(text);
+      const reply =
+        language === 'ta'
+          ? 'அம்மா, இன்னைக்கு எல்லா மாத்திரையும் நீங்க போட்டுட்டீங்க!'
+          : language === 'hi'
+          ? 'अम्मा, आज की सारी दवाइयाँ पहले ही हो चुकी हैं!'
+          : 'Amma, all your scheduled medicines for today are already taken!';
+      setVeyaReply(reply);
       speakText(
-        text,
+        reply,
+        language,
         () => setIsSpeaking(true),
         () => setIsSpeaking(false)
       );
@@ -227,10 +359,16 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
 
   const handleConfirmSpecificMed = (med: Medicine) => {
     if (med.status === 'taken') {
-      const text = `Amma, you already took ${med.name} at ${med.takenAt || med.time}.`;
+      const text =
+        language === 'ta'
+          ? `அம்மா, ${med.name} மாத்திரையை நீங்க ${med.takenAt || med.time} மணிக்கு போட்டுட்டீங்க.`
+          : language === 'hi'
+          ? `अम्मा, आपने ${med.name} दवा ${med.takenAt || med.time} बजे ले ली है।`
+          : `Amma, you already took ${med.name} at ${med.takenAt || med.time}.`;
       setVeyaReply(text);
       speakText(
         text,
+        language,
         () => setIsSpeaking(true),
         () => setIsSpeaking(false)
       );
@@ -241,11 +379,17 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
     if (res.updatedMedicine) {
       onStateChange(res.state);
       setJustConfirmedMed(res.updatedMedicine);
-      setTranscript(`I took ${res.updatedMedicine.name}.`);
-      const text = `Good job, Amma! ${res.updatedMedicine.name} is now marked as taken.`;
+      setTranscript(res.updatedMedicine.name);
+      const text =
+        language === 'ta'
+          ? `நல்லது அம்மா! ${res.updatedMedicine.name} போட்டுட்டீங்கனு குறிச்சுட்டேன்.`
+          : language === 'hi'
+          ? `शाबाश अम्मा! ${res.updatedMedicine.name} को दर्ज कर लिया गया है।`
+          : `Good job, Amma! ${res.updatedMedicine.name} is now marked as taken.`;
       setVeyaReply(text);
       speakText(
         text,
+        language,
         () => setIsSpeaking(true),
         () => setIsSpeaking(false)
       );
@@ -254,10 +398,16 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
 
   const handleReadMedicineInstructions = (med: Medicine) => {
     stopSpeaking();
-    const text = `Amma, your ${med.name}, ${med.dosage} is scheduled for ${med.time}. ${med.instructions}.`;
+    const text =
+      language === 'ta'
+        ? `அம்மா, ${med.name} (${med.dosage}), ${med.time} மணிக்கு போடணும். ${med.instructions}. இப்போ போட்டுட்டீங்களா?`
+        : language === 'hi'
+        ? `अम्मा, ${med.name} (${med.dosage}), ${med.time} बजे लेनी है। ${med.instructions}। क्या आपने ले ली?`
+        : `Amma, your ${med.name}, ${med.dosage} is scheduled for ${med.time}. ${med.instructions}. Have you taken it?`;
     setVeyaReply(text);
     speakText(
       text,
+      language,
       () => setIsSpeaking(true),
       () => setIsSpeaking(false)
     );
@@ -268,10 +418,15 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
     const newState = triggerEmergencyAlert('Parent Emergency Help Button');
     onStateChange(newState);
     const text =
-      'Emergency alert sent to Karthik, Amma! Please sit comfortably. Karthik is calling you now.';
+      language === 'ta'
+        ? 'பயப்படாதீங்க அம்மா! கார்த்திக்குக்கு அவசர தகவல் அனுப்பிட்டேன். நீங்க அமைதியா உட்காருங்க, கார்த்திக் இப்போ கால் பண்ணுவாரு.'
+        : language === 'hi'
+        ? 'घबराइए मत अम्मा! मैंने कार्तिक को तुरंत इमरजेंसी अलर्ट भेज दिया है। आप आराम से बैठें, वे अभी कॉल कर रहे हैं।'
+        : 'Emergency alert sent to Karthik, Amma! Please sit comfortably. Karthik is calling you now.';
     setVeyaReply(text);
     speakText(
       text,
+      language,
       () => setIsSpeaking(true),
       () => setIsSpeaking(false)
     );
@@ -280,10 +435,16 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
   const handleEmergencyResolve = () => {
     const newState = resolveEmergencyAlert();
     onStateChange(newState);
-    const text = 'Emergency alert is now resolved. I am glad you are safe, Amma.';
+    const text =
+      language === 'ta'
+        ? 'அவசர நிலை சரியாயிடுச்சு அம்மா. நீங்க பாதுகாப்பா இருக்கீங்கனு தெரிஞ்சு ரொம்ப சந்தோஷம்.'
+        : language === 'hi'
+        ? 'इमरजेंसी अलर्ट बंद कर दिया गया है। आप सुरक्षित हैं यह जानकर अच्छा लगा अम्मा।'
+        : 'Emergency alert is now resolved. I am glad you are safe, Amma.';
     setVeyaReply(text);
     speakText(
       text,
+      language,
       () => setIsSpeaking(true),
       () => setIsSpeaking(false)
     );
@@ -296,6 +457,7 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
     } else {
       speakText(
         textToSpeak,
+        language,
         () => setIsSpeaking(true),
         () => setIsSpeaking(false)
       );
@@ -336,15 +498,15 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
           </div>
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
-              onClick={() => handleReplaySpeech(`Message from Karthik: ${appState.activeNudge?.message}`)}
-              className="flex-1 sm:flex-none px-4 py-2 bg-white/20 hover:bg-white/30 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition"
+              onClick={() => handleReplaySpeech(appState.activeNudge?.message || '')}
+              className="flex-1 sm:flex-none px-4 py-2 bg-white/20 hover:bg-white/30 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
             >
               <Volume2 className="w-4 h-4" />
               <span>Hear</span>
             </button>
             <button
               onClick={() => onStateChange(dismissCaregiverNudge())}
-              className="flex-1 sm:flex-none px-4 py-2 bg-white text-[#0D665C] hover:bg-[#FDF7E7] rounded-xl text-xs font-extrabold transition"
+              className="flex-1 sm:flex-none px-4 py-2 bg-white text-[#0D665C] hover:bg-[#FDF7E7] rounded-xl text-xs font-extrabold transition cursor-pointer"
             >
               Got It
             </button>
@@ -377,12 +539,12 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
         </div>
       )}
 
-      {/* HERO VOICE COMPANION SECTION (Matches Reference Layout) */}
+      {/* HERO VOICE COMPANION SECTION */}
       <section className="flex flex-col items-center text-center pt-2 pb-6">
         {/* Greeting + Accessibility Pill */}
         <div className="flex items-center justify-center gap-2 mb-2">
           <span className="text-xs sm:text-sm font-bold text-[#0D665C] bg-[#DCE5DC]/70 px-3.5 py-1 rounded-full">
-            Vanakkam, Amma! 🙏
+            {ui.greeting}
           </span>
           <button
             onClick={() => setLargeTextMode(!largeTextMode)}
@@ -396,25 +558,31 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
           </button>
         </div>
 
-        {/* Main Headline matching reference screenshot */}
+        {/* Main Headline in Selected Language */}
         <h1
-          className={`font-extrabold text-[#1C2A39] tracking-tight leading-tight max-w-md mx-auto mt-1 ${
-            largeTextMode ? 'text-3xl sm:text-5xl' : 'text-[26px] sm:text-4xl'
+          className={`font-extrabold text-[#1C2A39] tracking-tight leading-tight max-w-lg mx-auto mt-1 ${
+            largeTextMode ? 'text-3xl sm:text-4xl' : 'text-[24px] sm:text-3xl'
           }`}
         >
-          {nextMedicine
-            ? `Amma, it is time for your ${nextMedicine.name}.`
-            : 'Amma, all your tablets are taken today!'}
+          {nextMedicine ? ui.headlinePending(nextMedicine.name) : ui.headlineDone}
         </h1>
 
+        {/* Proactive AI Agent Check-In Button */}
+        <button
+          onClick={handleAgentCheckIn}
+          className="mt-4 px-4 py-2 rounded-full bg-white border border-[#0D665C]/40 hover:border-[#0D665C] text-[#0D665C] text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-xs hover:bg-[#DCE5DC]/40 transition active:scale-95 cursor-pointer"
+        >
+          <Sparkles className="w-4 h-4 text-[#0D665C]" />
+          <span>{ui.askRoutineBtn}</span>
+        </button>
+
         {/* Concentric Sage & Deep Teal Microphone Button */}
-        <div className="mt-7 sm:mt-9 mb-5 flex flex-col items-center">
+        <div className="mt-6 sm:mt-7 mb-4 flex flex-col items-center">
           <button
             onClick={startVoiceInput}
             aria-label="Talk to VEYA"
             className="group relative flex items-center justify-center focus:outline-none cursor-pointer active:scale-95 transition-transform"
           >
-            {/* Outer Soft Sage Ring */}
             <span
               className={`rounded-full p-5 sm:p-6 transition-all duration-300 ${
                 isListening
@@ -424,15 +592,11 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
                   : 'bg-[#DCE5DC] group-hover:scale-105'
               }`}
             >
-              {/* Inner Sage Ring */}
               <span
                 className={`block rounded-full p-5 sm:p-6 transition-all duration-300 ${
-                  isListening
-                    ? 'bg-red-200'
-                    : 'bg-[#B9CEC7]'
+                  isListening ? 'bg-red-200' : 'bg-[#B9CEC7]'
                 }`}
               >
-                {/* Solid Deep Teal Center Circle */}
                 <span
                   className={`w-28 h-28 sm:w-32 sm:h-32 rounded-full flex flex-col items-center justify-center shadow-lg transition-colors ${
                     isListening
@@ -452,7 +616,7 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
             </span>
           </button>
 
-          {/* Animated Audio Equalizer when listening or speaking */}
+          {/* Animated Audio Equalizer */}
           {(isListening || isSpeaking) && (
             <div className="flex items-center justify-center gap-1.5 h-7 mt-3">
               {[0, 0.15, 0.3, 0.1, 0.25].map((delay, i) => (
@@ -467,24 +631,40 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
             </div>
           )}
 
-          {/* Deep Teal Status Label */}
           <p className="mt-3 text-[#0D665C] font-extrabold text-base sm:text-lg tracking-tight">
-            {isListening
-              ? copy.listening
-              : isSpeaking
-              ? 'VEYA is speaking...'
-              : copy.tapPrompt}
+            {isListening ? ui.listening : isSpeaking ? ui.speaking : ui.tapPrompt}
           </p>
-          <span className="text-xs font-bold text-[#5A6B7C] mt-0.5">
-            Tap “Talk to VEYA”
-          </span>
+          <span className="text-xs font-bold text-[#5A6B7C] mt-0.5">{ui.tapMicSub}</span>
         </div>
 
-        {/* Crisp White "YOU SAID" + Logged Confirmation Card */}
+        {/* Conversational Quick-Reply Chips in Selected Language */}
+        <div className="w-full max-w-lg mb-4">
+          <div className="flex sm:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-1 sm:justify-center">
+            {ui.quickReplies.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => {
+                  setTranscript(item.query);
+                  handleProcessVoiceQuery(item.query);
+                }}
+                className={`shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold border transition active:scale-95 cursor-pointer shadow-xs ${
+                  item.isEmergency
+                    ? 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'
+                    : 'bg-white text-[#0D665C] border-[#DFD8C2] hover:bg-[#DCE5DC]/50'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Crisp White "YOU SAID / VEYA ASKS" Card */}
         <div className="w-full max-w-lg bg-white border border-[#DFD8C2] rounded-3xl p-5 sm:p-6 text-left shadow-xs">
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#5A6B7C]">
-              {transcript ? 'YOU SAID' : 'VEYA SAYS'}
+              {transcript ? 'YOU SAID' : 'VEYA COMPANION'}
             </span>
             <button
               onClick={() => handleReplaySpeech(veyaReply)}
@@ -514,36 +694,36 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
             </p>
           )}
 
-          {justConfirmedMed ? (
-            <p className="text-[#1A6D3B] font-extrabold text-sm sm:text-base flex items-center gap-1.5">
-              <span>Logged: {justConfirmedMed.name} taken ✓</span>
-            </p>
-          ) : (
-            <p
-              className={`text-[#1C2A39]/90 font-medium leading-relaxed ${
-                largeTextMode ? 'text-lg' : 'text-sm sm:text-base'
-              }`}
-            >
-              {veyaReply}
+          {justConfirmedMed && (
+            <p className="text-[#1A6D3B] font-extrabold text-sm sm:text-base mb-1.5">
+              Logged: {justConfirmedMed.name} taken ✓
             </p>
           )}
+
+          <p
+            className={`text-[#1C2A39]/90 font-medium leading-relaxed ${
+              largeTextMode ? 'text-lg' : 'text-sm sm:text-base'
+            }`}
+          >
+            {veyaReply}
+          </p>
         </div>
 
-        {/* Bottom Action Row matching reference: "Type instead" + Disclaimer */}
+        {/* Bottom Action Row: "Type instead" + Disclaimer */}
         <div className="w-full max-w-lg mt-4 flex items-center justify-between gap-4 px-1">
           <button
             onClick={handleToggleTypeInstead}
             className="px-5 py-2.5 rounded-2xl bg-white border-2 border-[#1C2A39] text-[#1C2A39] font-extrabold text-sm hover:bg-[#1C2A39] hover:text-white transition active:scale-95 cursor-pointer shrink-0"
           >
-            {showTypeBox ? 'Hide keyboard' : copy.typeInstead}
+            {showTypeBox ? ui.hideKeyboard : ui.typeInstead}
           </button>
 
           <p className="text-right text-xs text-[#5A6B7C] leading-snug whitespace-pre-line font-medium">
-            {copy.disclaimer}
+            {ui.disclaimer}
           </p>
         </div>
 
-        {/* Expandable Fallback Input & Quick Voice Prompts */}
+        {/* Expandable Fallback Input */}
         {(showTypeBox || micError) && (
           <div className="w-full max-w-lg mt-4 bg-white border border-[#DFD8C2] rounded-3xl p-4 text-left shadow-xs animate-pop-in">
             {micError && (
@@ -552,13 +732,13 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
               </p>
             )}
 
-            <form onSubmit={handleManualSubmit} className="flex gap-2 mb-3">
+            <form onSubmit={handleManualSubmit} className="flex gap-2">
               <input
                 ref={inputRef}
                 type="text"
                 value={manualQuery}
                 onChange={(e) => setManualQuery(e.target.value)}
-                placeholder="Type to VEYA (e.g. I took my tablet)..."
+                placeholder={ui.typePlaceholder}
                 className="flex-1 px-4 py-2.5 rounded-2xl border border-[#DFD8C2] bg-[#FDF7E7] text-sm text-[#1C2A39] focus:outline-none focus:ring-2 focus:ring-[#0D665C]"
               />
               <button
@@ -566,41 +746,15 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
                 className="px-4 py-2.5 bg-[#0D665C] text-white rounded-2xl hover:bg-[#094D45] transition font-bold text-sm flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
                 <Send className="w-4 h-4" />
-                <span>Send</span>
+                <span>{ui.sendBtn}</span>
               </button>
             </form>
-
-            <div className="flex flex-wrap gap-1.5">
-              {[
-                'I have taken my medicine',
-                'What is my next medicine?',
-                'Vanakkam VEYA',
-                'Help me',
-              ].map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  onClick={() => {
-                    setTranscript(prompt);
-                    handleProcessVoiceQuery(prompt);
-                  }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer active:scale-95 ${
-                    prompt === 'Help me'
-                      ? 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'
-                      : 'bg-[#FDF7E7] text-[#0D665C] border-[#DFD8C2] hover:bg-[#DCE5DC]'
-                  }`}
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
           </div>
         )}
       </section>
 
       {/* NEXT MEDICINE REMINDER & EMERGENCY CARDS */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-2">
-        {/* Next Medicine Card + "I have taken it" */}
         <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-[#DFD8C2] flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between text-xs font-bold text-[#0D665C] mb-2">
@@ -641,7 +795,7 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
                     className="inline-flex items-center gap-1 px-3 py-1 bg-[#DCE5DC]/60 hover:bg-[#DCE5DC] rounded-xl text-[#0D665C] font-bold text-xs transition cursor-pointer"
                   >
                     <Volume2 className="w-3.5 h-3.5" />
-                    Hear details
+                    Hear in {language === 'ta' ? 'தமிழ்' : language === 'hi' ? 'हिंदी' : 'EN'}
                   </button>
                 </div>
 
@@ -670,13 +824,12 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
             }`}
           >
             <CheckCircle2 className="w-6 h-6" />
-            <span>{allTaken ? 'All Taken Today' : 'I Have Taken It'}</span>
+            <span>{allTaken ? ui.allTakenBtn : ui.takenBtn}</span>
           </button>
         </div>
 
         {/* Right Column: Emergency SOS + Tap-to-Take Schedule */}
         <div className="flex flex-col gap-5">
-          {/* Emergency Help Card */}
           <div className="bg-white rounded-3xl p-5 shadow-xs border border-[#DFD8C2] flex items-center justify-between gap-4">
             <div>
               <h3 className="font-extrabold text-red-700 text-base sm:text-lg flex items-center gap-2">
@@ -696,7 +849,6 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
             </button>
           </div>
 
-          {/* Interactive Daily Schedule */}
           <div className="bg-white rounded-3xl p-5 shadow-xs border border-[#DFD8C2] flex-1">
             <h4 className="font-extrabold text-[#1C2A39] text-sm mb-3 flex items-center gap-2">
               <Heart className="w-4 h-4 text-[#0D665C]" />
