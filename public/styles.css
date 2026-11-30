@@ -271,6 +271,51 @@ body {
   gap: 4px;
 }
 
+/* Quick Voice Suggestion Chips (Elder-friendly) */
+.quick-voice-chips-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  overflow-x: auto;
+  padding: 4px 0;
+  scrollbar-width: none;
+}
+
+.quick-voice-chips-row::-webkit-scrollbar {
+  display: none;
+}
+
+.voice-chip {
+  background: var(--bg-white);
+  border: 1.5px solid var(--bg-card-border);
+  color: var(--primary-teal);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.voice-chip:hover {
+  background: var(--primary-teal);
+  color: #ffffff;
+  border-color: var(--primary-teal);
+}
+
+.voice-chip.alert {
+  border-color: #fca5a5;
+  color: #991b1b;
+  background: #fdf2f2;
+}
+
+.voice-chip.alert:hover {
+  background: #991b1b;
+  color: #ffffff;
+}
+
 /* ==========================================================================
    Bottom Action Bar & Disclaimer (Exact to Mockup 1)
    ========================================================================== */

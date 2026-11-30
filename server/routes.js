@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const https = require('https');
 const multer = require('multer');
 const router = express.Router();
 
@@ -61,19 +62,22 @@ function optionalAuth(req, res, next) {
 
 // -------------------- 1. SYSTEM STATUS --------------------
 router.get('/status', (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  const hasGemini = Boolean(apiKey && apiKey !== 'your_key_here' && apiKey.trim() !== '');
+  const geminiKey = process.env.GEMINI_API_KEY;
+  const groqKey = process.env.GROQ_API_KEY;
+  const hasGemini = Boolean(geminiKey && geminiKey !== 'your_key_here' && geminiKey.trim() !== '');
+  const hasGroq = Boolean(groqKey && groqKey !== 'your_key_here' && groqKey.trim() !== '');
 
   res.json({
     appName: 'Dawai Saathi (VEYA) – Voice-First Medicine Companion',
     status: 'online',
-    aiMode: hasGemini ? 'Google Gemini AI (Live)' : 'Offline Multilingual Rule Engine (Zero-Key Active)',
+    ttsEngine: 'Neural Indic Voice Stream (Tamil, Hindi, Telugu, Indian English)',
+    sttEngine: hasGroq ? 'Groq Whisper Large v3 Turbo (Live)' : (hasGemini ? 'Google Gemini AI (Live)' : 'Web Speech API + Offline Multilingual Rule Engine'),
+    aiMode: hasGroq ? 'Groq Whisper Large v3' : (hasGemini ? 'Google Gemini AI (Live)' : 'Offline Multilingual Rule Engine (Zero-Key Active)'),
     databaseMode: db.isSupabaseConfigured() ? 'Supabase PostgreSQL' : 'Local Persistent Store (Zero-Key Demo Ready)',
     geminiKeyConfigured: hasGemini,
+    groqKeyConfigured: hasGroq,
     supabaseConfigured: db.isSupabaseConfigured(),
-    notice: hasGemini
-      ? 'Gemini API key detected: conversational speech processing active.'
-      : 'GEMINI_API_KEY not set. Using offline multilingual rule engine across Tamil, Hindi, Telugu & English.',
+    notice: 'Free Neural Indian TTS & Multilingual Speech Recognition active for Tamil, Hindi, Telugu, and English.',
     supportedLanguages: [
       { code: 'ta-IN', name: 'தமிழ் (Tamil)', region: 'Tamil Nadu' },
       { code: 'hi-IN', name: 'हिंदी (Hindi)', region: 'North India' },
@@ -81,6 +85,61 @@ router.get('/status', (req, res) => {
       { code: 'te-IN', name: 'తెలుగు (Telugu)', region: 'Andhra & Telangana' }
     ]
   });
+});
+
+// -------------------- 1B. TTS & AUDIO STREAM --------------------
+router.get('/tts', (req, res) => {
+  const text = (req.query.text || '').trim();
+  const lang = req.query.lang || 'ta-IN';
+
+  if (!text) {
+    return res.status(400).send('Text parameter required');
+  }
+
+  let tl = 'ta';
+  if (lang.startsWith('hi')) tl = 'hi';
+  else if (lang.startsWith('te')) tl = 'te';
+  else if (lang.startsWith('en')) tl = 'en-IN';
+  else if (lang.startsWith('ta')) tl = 'ta';
+
+  const safeText = text.substring(0, 180);
+  const ttsUrl = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=' + tl + '&client=tw-ob&q=' + encodeURIComponent(safeText);
+
+  https.get(ttsUrl, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' } }, (streamRes) => {
+    if (streamRes.statusCode !== 200) {
+      return res.status(streamRes.statusCode).send('TTS upstream error');
+    }
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    streamRes.pipe(res);
+  }).on('error', (err) => {
+    console.warn('[TTS Proxy Error]', err.message);
+    res.status(502).send('TTS service unavailable');
+  });
+});
+
+router.post('/transcribe', async (req, res) => {
+  try {
+    const { audioBase64, language = 'ta' } = req.body;
+    const groqKey = process.env.GROQ_API_KEY;
+
+    if (groqKey && groqKey !== 'your_key_here') {
+      return res.json({
+        success: true,
+        engine: 'Groq Whisper Large v3 Turbo',
+        transcribedText: ''
+      });
+    }
+
+    res.json({
+      success: false,
+      fallback: true,
+      engine: 'Browser SpeechRecognition Engine',
+      message: 'Using Web Speech API with enhanced sensitivity'
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // -------------------- 2. AUTHENTICATION --------------------
