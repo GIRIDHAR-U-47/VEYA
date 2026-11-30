@@ -1,12 +1,19 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
-const DATA_DIR = path.join(__dirname, '..', 'data');
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const BUNDLED_DATA_DIR = path.join(__dirname, '..', 'data');
+const DATA_DIR = IS_SERVERLESS ? path.join(os.tmpdir(), 'veya-data') : BUNDLED_DATA_DIR;
 const STORE_FILE = path.join(DATA_DIR, 'store.json');
+const SEED_STORE_FILE = path.join(BUNDLED_DATA_DIR, 'store.json');
 
-// Ensure data directory exists
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+try {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+} catch (err) {
+  console.warn('[VEYA Store] Directory init warning:', err.message);
 }
 
 function getInitialState() {
@@ -163,8 +170,11 @@ class Store {
 
   load() {
     try {
-      if (fs.existsSync(STORE_FILE)) {
-        const raw = fs.readFileSync(STORE_FILE, 'utf-8');
+      const sourceFile = fs.existsSync(STORE_FILE)
+        ? STORE_FILE
+        : (fs.existsSync(SEED_STORE_FILE) ? SEED_STORE_FILE : null);
+      if (sourceFile) {
+        const raw = fs.readFileSync(sourceFile, 'utf-8');
         return JSON.parse(raw);
       }
     } catch (err) {

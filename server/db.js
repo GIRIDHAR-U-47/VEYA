@@ -1,13 +1,21 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 
-const DATA_DIR = path.join(__dirname, '..', 'data');
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const BUNDLED_DATA_DIR = path.join(__dirname, '..', 'data');
+const DATA_DIR = IS_SERVERLESS ? path.join(os.tmpdir(), 'veya-data') : BUNDLED_DATA_DIR;
 const DB_FILE = path.join(DATA_DIR, 'db.json');
-const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
+const SEED_DB_FILE = path.join(BUNDLED_DATA_DIR, 'db.json');
+const UPLOADS_DIR = IS_SERVERLESS ? path.join(os.tmpdir(), 'veya-uploads') : path.join(__dirname, '..', 'uploads');
 
-if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+try {
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+} catch (err) {
+  console.warn('[Dawai Saathi DB] Directory init warning:', err.message);
+}
 
 // Optional Supabase client initialization
 let supabase = null;
@@ -413,8 +421,11 @@ class DualDatabase {
 
   load() {
     try {
-      if (fs.existsSync(DB_FILE)) {
-        const raw = fs.readFileSync(DB_FILE, 'utf-8');
+      const sourceFile = fs.existsSync(DB_FILE)
+        ? DB_FILE
+        : (fs.existsSync(SEED_DB_FILE) ? SEED_DB_FILE : null);
+      if (sourceFile) {
+        const raw = fs.readFileSync(sourceFile, 'utf-8');
         const parsed = JSON.parse(raw);
         // Ensure all 10 tables exist
         const seed = buildSeedState();
