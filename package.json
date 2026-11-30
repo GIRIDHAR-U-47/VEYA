@@ -7,9 +7,13 @@
     "start": "node server/index.js",
     "dev": "vite",
     "build": "vite build",
+    "vercel-build": "vite build",
     "preview": "vite preview",
     "test": "npx tsx tests/verify-veya-app.js",
     "server": "node server/index.js"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "keywords": [
     "healthcare",
