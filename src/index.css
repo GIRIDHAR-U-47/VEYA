@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --veya-cream: #FDF7E7;
+    --veya-cream-card: #FFFFFF;
+    --veya-border: #DFD8C2;
+    --veya-teal: #0D665C;
+    --veya-teal-dark: #094D45;
+    --veya-ring-outer: #DCE5DC;
+    --veya-ring-inner: #B9CEC7;
+    --veya-ink: #1C2A39;
+    --veya-muted: #5A6B7C;
+    --veya-success: #1A6D3B;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #FDF7E7;
+    color: #1C2A39;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: contain;
+  }
+
+  button, a, input, select {
+    touch-action: manipulation;
+  }
+}
+
+@keyframes listeningPulse {
+  0% {
+    transform: scale(0.97);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.97);
+    opacity: 0.9;
+  }
+}
+
+@keyframes speakingWave {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(13, 102, 92, 0.28);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 0 28px 8px rgba(13, 102, 92, 0.35);
+  }
+}
+
+@keyframes equalizerBar {
+  0%, 100% {
+    height: 8px;
+  }
+  50% {
+    height: 26px;
+  }
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-listening-ring {
+  animation: listeningPulse 1.5s infinite ease-in-out;
+}
+
+.animate-speaking-ring {
+  animation: speakingWave 1.3s infinite ease-in-out;
+}
+
+.animate-pop-in {
+  animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.eq-bar {
+  animation: equalizerBar 0.7s ease-in-out infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

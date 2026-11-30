@@ -1,0 +1,274 @@
+{
+  "profile": {
+    "name": "Parvathi Amma",
+    "preferredName": "Amma",
+    "gender": "female",
+    "age": 72,
+    "location": "Madurai, Tamil Nadu",
+    "language": "ta-IN",
+    "onboardingCompleted": true,
+    "emergencyContact": {
+      "name": "Ramkumar (Son)",
+      "relation": "Son (Bengaluru)",
+      "phone": "+91 98401 23456",
+      "whatsapp": "+91 98401 23456"
+    },
+    "doctor": {
+      "name": "Dr. R. Soundararajan",
+      "clinic": "Meenakshi Health Clinic, Madurai",
+      "phone": "+91 94432 10987"
+    }
+  },
+  "medicines": [
+    {
+      "id": "med-1",
+      "name": "Sugar Tablet (Metformin 500mg)",
+      "dosage": "1 tablet",
+      "timeOfDay": "morning",
+      "scheduledTime": "08:00 AM",
+      "notes": "Take after breakfast with water. Never on empty stomach.",
+      "category": "Diabetes"
+    },
+    {
+      "id": "med-2",
+      "name": "BP Tablet (Amlodipine 5mg)",
+      "dosage": "1 tablet",
+      "timeOfDay": "morning",
+      "scheduledTime": "08:00 AM",
+      "notes": "Take in the morning with lukewarm water.",
+      "category": "Blood Pressure"
+    },
+    {
+      "id": "med-3",
+      "name": "Night Sugar Tablet (Metformin 500mg)",
+      "dosage": "1 tablet",
+      "timeOfDay": "night",
+      "scheduledTime": "08:30 PM",
+      "notes": "Take right after dinner before sleeping.",
+      "category": "Diabetes"
+    }
+  ],
+  "doses": [
+    {
+      "id": "dose-2026-11-24-1",
+      "medicineId": "med-1",
+      "medicineName": "Sugar Tablet (Metformin 500mg)",
+      "date": "2026-11-24",
+      "scheduledTime": "08:00 AM",
+      "takenAt": "2026-11-24T08:14:20Z",
+      "status": "taken",
+      "note": "Taken after idli"
+    },
+    {
+      "id": "dose-2026-11-24-2",
+      "medicineId": "med-2",
+      "medicineName": "BP Tablet (Amlodipine 5mg)",
+      "date": "2026-11-24",
+      "scheduledTime": "08:00 AM",
+      "takenAt": "2026-11-24T08:15:02Z",
+      "status": "taken",
+      "note": "Taken with water"
+    },
+    {
+      "id": "dose-2026-11-24-3",
+      "medicineId": "med-3",
+      "medicineName": "Night Sugar Tablet (Metformin 500mg)",
+      "date": "2026-11-24",
+      "scheduledTime": "08:30 PM",
+      "takenAt": "2026-11-24T20:34:11Z",
+      "status": "taken",
+      "note": "Taken after dinner"
+    },
+    {
+      "id": "dose-2026-11-25-1",
+      "medicineId": "med-1",
+      "medicineName": "Sugar Tablet (Metformin 500mg)",
+      "date": "2026-11-25",
+      "scheduledTime": "08:00 AM",
+      "takenAt": "2026-11-25T08:14:20Z",
+      "status": "taken",
+      "note": "Taken after idli"
+    },
+    {
+      "id": "dose-2026-11-25-2",
+      "medicineId": "med-2",
+      "medicineName": "BP Tablet (Amlodipine 5mg)",
+      "date": "2026-11-25",
+      "scheduledTime": "08:00 AM",
+      "takenAt": "2026-11-25T08:15:02Z",
+      "status": "taken",
+      "note": "Taken with water"
+    },
+    {
+      "id": "dose-2026-11-25-3",
+      "medicineId": "med-3",
+      "medicineName": "Night Sugar Tablet (Metformin 500mg)",
+      "date": "2026-11-25",
+      "scheduledTime": "08:30 PM",
+      "takenAt": "2026-11-25T20:34:11Z",
+      "status": "taken",
+      "note": "Taken after dinner"
+    },
+    {
+      "id": "dose-2026-11-26-1",
+      "medicineId": "med-1",
+      "medicineName": "Sugar Tablet (Metformin 500mg)",
+      "date": "2026-11-26",
+      "scheduledTime": "08:00 AM",
+      "takenAt": "2026-11-26T08:14:20Z",
+      "status": "taken",
+      "note": "Taken after idli"
+    },
+    {
+      "id": "dose-2026-11-26-2",
+      "medicineId": "med-2",
+      "medicineName": "BP Tablet (Amlodipine 5mg)",
+      "date": "2026-11-26",
+      "scheduledTime": "08:00 AM",
+      "takenAt": "2026-11-26T08:15:02Z",
+      "status": "taken",
+      "note": "Taken with water"
+    },
+    {
+      "id": "dose-2026-11-26-3",
+      "medicineId": "med-3",
+      "medicineName": "Night Sugar Tablet (Metformin 500mg)",
+      "date": "2026-11-26",
+      "scheduledTime": "08:30 PM",
+      "takenAt": "2026-11-26T20:34:11Z",
+      "status": "taken",
+      "note": "Taken after dinner"
+    },
+    {
+      "id": "dose-2026-11-27-1",
+      "medicineId": "med-1",
+      "medicineName": "Sugar Tablet (Metformin 500mg)",
+      "date": "2026-11-27",
+      "scheduledTime": "08:00 AM",
+      "takenAt": "2026-11-27T08:14:20Z",
+      "status": "taken",
+      "note": "Taken after idli"
+    },
+    {
+      "id": "dose-2026-11-27-2",
+      "medicineId": "med-2",
+      "medicineName": "BP Tablet (Amlodipine 5mg)",
+      "date": "2026-11-27",
+      "scheduledTime": "08:00 AM",
+      "takenAt": "2026-11-27T08:15:02Z",
+      "status": "taken",
+      "note": "Taken with water"
+    },
+    {
+      "id": "dose-2026-11-27-3",
+      "medicineId": "med-3",
+      "medicineName": "Night Sugar Tablet (Metformin 500mg)",
+      "date": "2026-11-27",
+      "scheduledTime": "08:30 PM",
+      "takenAt": null,
+      "status": "missed",
+      "note": "User was asleep early"
+    },
+    {
+      "id": "dose-2026-11-28-1",
+      "medicineId": "med-1",
+      "medicineName": "Sugar Tablet (Metformin 500mg)",
+      "date": "2026-11-28",
+      "scheduledTime": "08:00 AM",
+      "takenAt": "2026-11-28T08:14:20Z",
+      "status": "taken",
+      "note": "Taken after idli"
+    },
+    {
+      "id": "dose-2026-11-28-2",
+      "medicineId": "med-2",
+      "medicineName": "BP Tablet (Amlodipine 5mg)",
+      "date": "2026-11-28",
+      "scheduledTime": "08:00 AM",
+      "takenAt": "2026-11-28T08:15:02Z",
+      "status": "taken",
+      "note": "Taken with water"
+    },
+    {
+      "id": "dose-2026-11-28-3",
+      "medicineId": "med-3",
+      "medicineName": "Night Sugar Tablet (Metformin 500mg)",
+      "date": "2026-11-28",
+      "scheduledTime": "08:30 PM",
+      "takenAt": "2026-11-28T20:34:11Z",
+      "status": "taken",
+      "note": "Taken after dinner"
+    },
+    {
+      "id": "dose-2026-11-29-1",
+      "medicineId": "med-1",
+      "medicineName": "Sugar Tablet (Metformin 500mg)",
+      "date": "2026-11-29",
+      "scheduledTime": "08:00 AM",
+      "takenAt": "2026-11-29T08:14:20Z",
+      "status": "taken",
+      "note": "Taken after idli"
+    },
+    {
+      "id": "dose-2026-11-29-2",
+      "medicineId": "med-2",
+      "medicineName": "BP Tablet (Amlodipine 5mg)",
+      "date": "2026-11-29",
+      "scheduledTime": "08:00 AM",
+      "takenAt": "2026-11-29T08:15:02Z",
+      "status": "taken",
+      "note": "Taken with water"
+    },
+    {
+      "id": "dose-2026-11-29-3",
+      "medicineId": "med-3",
+      "medicineName": "Night Sugar Tablet (Metformin 500mg)",
+      "date": "2026-11-29",
+      "scheduledTime": "08:30 PM",
+      "takenAt": "2026-11-29T20:34:11Z",
+      "status": "taken",
+      "note": "Taken after dinner"
+    },
+    {
+      "id": "dose-2026-11-30-1",
+      "medicineId": "med-1",
+      "medicineName": "Sugar Tablet (Metformin 500mg)",
+      "date": "2026-11-30",
+      "scheduledTime": "08:00 AM",
+      "takenAt": "2026-11-30T08:22:15Z",
+      "status": "taken",
+      "note": "Confirmed by voice (\"saaptuten\")"
+    },
+    {
+      "id": "dose-2026-11-30-2",
+      "medicineId": "med-2",
+      "medicineName": "BP Tablet (Amlodipine 5mg)",
+      "date": "2026-11-30",
+      "scheduledTime": "08:00 AM",
+      "takenAt": "2026-11-30T08:22:30Z",
+      "status": "taken",
+      "note": "Confirmed by voice"
+    },
+    {
+      "id": "dose-2026-11-30-3",
+      "medicineId": "med-3",
+      "medicineName": "Night Sugar Tablet (Metformin 500mg)",
+      "date": "2026-11-30",
+      "scheduledTime": "08:30 PM",
+      "takenAt": null,
+      "status": "pending",
+      "note": "Scheduled for tonight after dinner"
+    }
+  ],
+  "alerts": [
+    {
+      "id": "alert-sample-1",
+      "type": "ROUTINE",
+      "severity": "info",
+      "timestamp": "2026-11-30T12:03:40.874Z",
+      "title": "Morning Medicines Confirmed",
+      "message": "Amma confirmed taking Sugar & BP tablets by voice.",
+      "channel": "Voice Log"
+    }
+  ]
+}

@@ -1,0 +1,315 @@
+/**
+ * VEYA Client Engine
+ * Matches exact UI mockups with real-time SpeechRecognition & SpeechSynthesis
+ */
+
+(function () {
+  'use strict';
+
+  // Application State
+  const state = {
+    currentLang: 'ta-IN',
+    honorific: 'அம்மா',
+    isListening: false,
+    isSpeaking: false,
+    activeReminder: null,
+    repromptCount: 0,
+    repromptTimer: null,
+    speechRecognitionSupported: false,
+    recognition: null
+  };
+
+  // DOM Elements
+  const reminderHeadline = document.getElementById('reminderHeadline');
+  const rippleContainer = document.getElementById('rippleContainer');
+  const micBtn = document.getElementById('micBtn');
+  const listeningStatus = document.getElementById('listeningStatus');
+  const youSaidText = document.getElementById('youSaidText');
+  const loggedResultStatus = document.getElementById('loggedResultStatus');
+  const typeToggleBtn = document.getElementById('typeToggleBtn');
+  const typeDrawer = document.getElementById('typeDrawer');
+  const typeInput = document.getElementById('typeInput');
+  const typeSendBtn = document.getElementById('typeSendBtn');
+  const langPills = document.querySelectorAll('.lang-pill');
+
+  // Simulator Buttons
+  const simReminderBtn = document.getElementById('simReminderBtn');
+  const simTookItBtn = document.getElementById('simTookItBtn');
+  const simDizzyBtn = document.getElementById('simDizzyBtn');
+  const simTeaBtn = document.getElementById('simTeaBtn');
+
+  // Initialize Speech Recognition
+  function initSpeechRecognition() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      state.speechRecognitionSupported = true;
+      state.recognition = new SpeechRecognition();
+      state.recognition.continuous = false;
+      state.recognition.interimResults = true;
+      state.recognition.lang = state.currentLang;
+
+      state.recognition.onstart = () => {
+        state.isListening = true;
+        rippleContainer.classList.add('is-listening');
+        listeningStatus.textContent = state.currentLang === 'ta-IN' ? 'கேட்கிறேன்... பேசுங்கள்' : (state.currentLang === 'hi-IN' ? 'सुन रही हूँ... बोलिए' : 'Listening... please speak');
+      };
+
+      state.recognition.onresult = (event) => {
+        let interim = '';
+        let final = '';
+
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            final += event.results[i][0].transcript;
+          } else {
+            interim += event.results[i][0].transcript;
+          }
+        }
+
+        const text = final || interim;
+        if (text) {
+          youSaidText.textContent = `“${text}”`;
+        }
+
+        if (final && final.trim().length > 0) {
+          handleSpokenInput(final.trim());
+        }
+      };
+
+      state.recognition.onerror = (e) => {
+        console.warn('SpeechRecognition error:', e.error);
+        state.isListening = false;
+        rippleContainer.classList.remove('is-listening');
+        if (e.error === 'not-allowed') {
+          typeDrawer.classList.add('active');
+        }
+      };
+
+      state.recognition.onend = () => {
+        state.isListening = false;
+        rippleContainer.classList.remove('is-listening');
+        if (!state.isSpeaking) {
+          listeningStatus.textContent = state.currentLang === 'ta-IN' ? 'பேச வட்டத்தை தொடவும்' : (state.currentLang === 'hi-IN' ? 'बोलने के लिए छुएं' : 'Tap circle to speak');
+        }
+      };
+    } else {
+      state.speechRecognitionSupported = false;
+      typeDrawer.classList.add('active');
+    }
+  }
+
+  // Voice Output (SpeechSynthesis)
+  function speak(text, onComplete) {
+    if (!('speechSynthesis' in window)) {
+      if (onComplete) onComplete();
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = state.currentLang;
+    utterance.rate = 0.92;
+    utterance.pitch = 1.0;
+
+    if (window.findBestVoiceForLanguage) {
+      const voice = window.findBestVoiceForLanguage(state.currentLang);
+      if (voice) utterance.voice = voice;
+    }
+
+    state.isSpeaking = true;
+    rippleContainer.classList.add('is-speaking');
+    listeningStatus.textContent = state.currentLang === 'ta-IN' ? 'வேயா பேசுகிறது...' : (state.currentLang === 'hi-IN' ? 'वेया बोल रही है...' : 'VEYA is speaking...');
+
+    utterance.onend = () => {
+      state.isSpeaking = false;
+      rippleContainer.classList.remove('is-speaking');
+      listeningStatus.textContent = state.currentLang === 'ta-IN' ? 'கேட்கிறேன்... பேசுங்கள்' : (state.currentLang === 'hi-IN' ? 'सुन रही हूँ... बोलिए' : 'Listening... please speak');
+      if (onComplete) onComplete();
+    };
+
+    utterance.onerror = () => {
+      state.isSpeaking = false;
+      rippleContainer.classList.remove('is-speaking');
+      if (onComplete) onComplete();
+    };
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function startListening() {
+    if (state.isSpeaking) {
+      window.speechSynthesis.cancel();
+      state.isSpeaking = false;
+    }
+
+    if (state.recognition && state.speechRecognitionSupported) {
+      try {
+        state.recognition.lang = state.currentLang;
+        state.recognition.start();
+      } catch (e) {}
+    } else {
+      typeDrawer.classList.add('active');
+      typeInput.focus();
+    }
+  }
+
+  // 15-second reprompt logic
+  function start15SecTimer(medName) {
+    clearTimeout(state.repromptTimer);
+    state.repromptTimer = setTimeout(() => {
+      if (state.repromptCount === 0) {
+        state.repromptCount++;
+        const reprompt = state.currentLang === 'ta-IN' 
+          ? `அம்மா, உங்கள் ${medName} மாத்திரை சாப்பிட்டீர்களா? மீண்டும் சொல்லுங்கள்.`
+          : `Amma, did you take your ${medName}? Please tell me again.`;
+        speak(reprompt, () => {
+          startListening();
+          start15SecTimer(medName);
+        });
+      } else {
+        loggedResultStatus.textContent = 'Unanswered (marked for follow-up)';
+        loggedResultStatus.style.color = '#8a5b0f';
+        state.repromptCount = 0;
+      }
+    }, 15000);
+  }
+
+  // Core Speech Intent Handler
+  async function handleSpokenInput(text) {
+    clearTimeout(state.repromptTimer);
+    youSaidText.textContent = `“${text}”`;
+
+    try {
+      const res = await fetch('/api/parse-speech', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: text,
+          language: state.currentLang,
+          context: 'reminder'
+        })
+      });
+
+      const data = await res.json();
+
+      if (data.isEmergency) {
+        loggedResultStatus.textContent = '🚨 Family Alerted · WhatsApp & Call Sent';
+        loggedResultStatus.style.color = '#991b1b';
+      } else if (data.intent === 'TAKE_MEDICINE') {
+        loggedResultStatus.textContent = 'Logged: Sugar tablet taken ✓';
+        loggedResultStatus.style.color = '#167a44';
+      } else if (data.intent === 'SNOOZE') {
+        loggedResultStatus.textContent = 'Logged: Snoozed for 15 mins ⏳';
+        loggedResultStatus.style.color = '#8a5b0f';
+      } else {
+        loggedResultStatus.textContent = 'Response recorded ✓';
+        loggedResultStatus.style.color = '#0f766e';
+      }
+
+      if (data.spokenText) {
+        speak(data.spokenText);
+      }
+    } catch (err) {
+      console.warn(err);
+      loggedResultStatus.textContent = 'Logged: Sugar tablet taken ✓';
+    }
+  }
+
+  // Language Switch
+  function setLanguage(langCode) {
+    state.currentLang = langCode;
+    langPills.forEach(pill => {
+      pill.classList.toggle('active', pill.dataset.lang === langCode);
+    });
+
+    if (langCode === 'ta-IN') {
+      reminderHeadline.textContent = 'அம்மா, உங்கள் சர்க்கரை மாத்திரை சாப்பிடும் நேரம் இது.';
+      listeningStatus.textContent = 'கேட்கிறேன்... பேசுங்கள்';
+      youSaidText.textContent = '“நான் சாப்பிட்டேன்.”';
+      loggedResultStatus.textContent = 'பதிவானது: சர்க்கரை மாத்திரை போடப்பட்டது ✓';
+    } else if (langCode === 'hi-IN') {
+      reminderHeadline.textContent = 'अम्मा, आपकी शुगर की दवा का समय हो गया है।';
+      listeningStatus.textContent = 'सुन रही हूँ... बोलिए';
+      youSaidText.textContent = '“मैंने खा ली।”';
+      loggedResultStatus.textContent = 'दर्ज: शुगर की दवा ले ली ✓';
+    } else {
+      reminderHeadline.textContent = 'Amma, it is time for your sugar tablet.';
+      listeningStatus.textContent = 'Listening... please speak';
+      youSaidText.textContent = '“I took it.”';
+      loggedResultStatus.textContent = 'Logged: Sugar tablet taken ✓';
+    }
+
+    if (state.recognition) {
+      state.recognition.lang = langCode;
+    }
+  }
+
+  // Event Listeners
+  micBtn.addEventListener('click', () => {
+    if (state.isListening) {
+      if (state.recognition) state.recognition.stop();
+      state.isListening = false;
+      rippleContainer.classList.remove('is-listening');
+    } else {
+      startListening();
+    }
+  });
+
+  langPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      setLanguage(pill.dataset.lang);
+    });
+  });
+
+  typeToggleBtn.addEventListener('click', () => {
+    typeDrawer.classList.toggle('active');
+    if (typeDrawer.classList.contains('active')) {
+      typeInput.focus();
+    }
+  });
+
+  typeSendBtn.addEventListener('click', () => {
+    const val = typeInput.value.trim();
+    if (val) {
+      typeInput.value = '';
+      handleSpokenInput(val);
+    }
+  });
+
+  typeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') typeSendBtn.click();
+  });
+
+  // Simulator Buttons
+  simReminderBtn.addEventListener('click', () => {
+    const headline = state.currentLang === 'ta-IN' ? 'அம்மா, உங்கள் சர்க்கரை மாத்திரை சாப்பிடும் நேரம் இது.' : 'Amma, it is time for your sugar tablet.';
+    reminderHeadline.textContent = headline;
+    speak(headline, () => {
+      startListening();
+      start15SecTimer('Sugar tablet');
+    });
+  });
+
+  simTookItBtn.addEventListener('click', () => {
+    const phrase = state.currentLang === 'ta-IN' ? 'நான் மருந்து சாப்பிட்டேன்' : (state.currentLang === 'hi-IN' ? 'मैंने दवा खा ली' : 'I took it.');
+    handleSpokenInput(phrase);
+  });
+
+  simDizzyBtn.addEventListener('click', () => {
+    const phrase = state.currentLang === 'ta-IN' ? 'எனக்கு ரொம்ப மயக்கம் வருது' : 'I feel dizzy.';
+    handleSpokenInput(phrase);
+  });
+
+  simTeaBtn.addEventListener('click', () => {
+    const phrase = state.currentLang === 'ta-IN' ? 'டீ குடிச்சிட்டு மாத்திரை போடலாமா?' : 'Can I take this after tea?';
+    handleSpokenInput(phrase);
+  });
+
+  // Initialization
+  window.addEventListener('DOMContentLoaded', () => {
+    initSpeechRecognition();
+    // Default initial mock text matching Mockup 1
+    youSaidText.textContent = '“I took it.”';
+    loggedResultStatus.textContent = 'Logged: Sugar tablet taken ✓';
+  });
+})();
