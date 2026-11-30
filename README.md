@@ -3,9 +3,6 @@
   <img src="VEYA.png" alt="Banner" width="1280" height="460" />
 </p>
 
-
-# VEYA
-
 ### *Voice-First Multilingual Medicine Companion for Elderly Parents & Caregivers*
 
 ![React](https://img.shields.io/badge/React-19-0D665C?style=for-the-badge&logo=react&logoColor=white)
