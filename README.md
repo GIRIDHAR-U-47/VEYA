@@ -1,4 +1,8 @@
 <div align="center">
+<p align="center">
+  <img src="VEYA.png" alt="Banner" width="1280" height="460" />
+</p>
+
 
 # VEYA
 
