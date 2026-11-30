@@ -27,6 +27,7 @@ import {
 } from '../services/storage';
 import {
   isSpeechRecognitionSupported,
+  getLocaleForLang,
   speakText,
   stopSpeaking,
   processVoiceIntent,
@@ -107,14 +108,14 @@ const LANG_UI: Record<
     ],
   },
   en: {
-    greeting: 'Vanakkam, Amma! 🙏',
-    headlinePending: (med) => `Amma, it is time for your ${med}.`,
-    headlineDone: 'Amma, all your tablets are taken today!',
+    greeting: 'Hello, Mom! 🙏',
+    headlinePending: (med) => `Mom, it is time for your ${med}.`,
+    headlineDone: 'Mom, all your tablets are taken today!',
     listening: 'Listening... please speak',
     speaking: 'VEYA is speaking...',
     tapPrompt: 'Tap microphone to talk to VEYA',
     tapMicSub: 'Tap “Talk to VEYA”',
-    askRoutineBtn: '🎙️ VEYA Check-In (Ask Amma)',
+    askRoutineBtn: '🎙️ VEYA Check-In (Ask Mom)',
     typeInstead: 'Type instead',
     hideKeyboard: 'Hide keyboard',
     typePlaceholder: 'Type to VEYA (e.g. Yes I took it / Not yet)...',
@@ -127,6 +128,29 @@ const LANG_UI: Record<
       { label: '⏳ No, not yet', query: 'No, not yet' },
       { label: '💊 What is my next tablet?', query: 'What is my next medicine?' },
       { label: '🚨 I need help', query: 'Help me', isEmergency: true },
+    ],
+  },
+  kn: {
+    greeting: 'ನಮಸ್ಕಾರ, ಅಮ್ಮ! 🙏',
+    headlinePending: (med) => `ಅಮ್ಮ, ನಿಮ್ಮ ${med} ಮಾತ್ರೆ ತೆಗೆದುಕೊಳ್ಳುವ ಸಮಯವಾಗಿದೆ.`,
+    headlineDone: 'ಅಮ್ಮ, ಇಂದಿನ ಎಲ್ಲಾ ಮಾತ್ರೆಗಳನ್ನು ತೆಗೆದುಕೊಂಡಿದ್ದೀರಿ!',
+    listening: 'ಕೇಳುತ್ತಿದ್ದೇನೆ... ಅಮ್ಮ ಮಾತನಾಡಿ',
+    speaking: 'VEYA ಮಾತನಾಡುತ್ತಿದೆ...',
+    tapPrompt: 'ಮಾತನಾಡಲು ಮೈಕ್ರೋಫೋನ್ ಒತ್ತಿ',
+    tapMicSub: 'Tap “Talk to VEYA”',
+    askRoutineBtn: '🎙️ ಅಮ್ಮನನ್ನು ಕೇಳಿ (AI Check-In)',
+    typeInstead: 'Type instead',
+    hideKeyboard: 'Hide keyboard',
+    typePlaceholder: 'ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ (ಉದಾ: ಹೌದು ತೆಗೆದುಕೊಂಡೆ)...',
+    sendBtn: 'ಕಳುಹಿಸಿ',
+    takenBtn: 'ನಾನು ತೆಗೆದುಕೊಂಡೆ (I Have Taken It)',
+    allTakenBtn: 'ಇಂದಿನ ಎಲ್ಲಾ ಮಾತ್ರೆ ಮುಗಿದಿದೆ',
+    disclaimer: 'VEYA is not a doctor.\nAsk your doctor about dosage.',
+    quickReplies: [
+      { label: '✅ ಹೌದು, ತೆಗೆದುಕೊಂಡೆ', query: 'ಹೌದು, ಮಾತ್ರೆ ತೆಗೆದುಕೊಂಡೆ' },
+      { label: '⏳ ಇಲ್ಲ, ಇನ್ನೂ ಇಲ್ಲ', query: 'ಇಲ್ಲ, ಇನ್ನೂ ಇಲ್ಲ' },
+      { label: '💊 ಮುಂದಿನ ಮಾತ್ರೆ ಯಾವುದು?', query: 'ಮುಂದಿನ ಮಾತ್ರೆ ಯಾವುದು?' },
+      { label: '🚨 ಸಹಾಯ ಬೇಕು', query: 'ಸಹಾಯ ಬೇಕು', isEmergency: true },
     ],
   },
 };
@@ -147,10 +171,12 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
   const [manualQuery, setManualQuery] = useState('');
   const [justConfirmedMed, setJustConfirmedMed] = useState<Medicine | null>(null);
   const [largeTextMode, setLargeTextMode] = useState<boolean>(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState<boolean>(false);
 
   const recognitionRef = useRef<any>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const prevLangRef = useRef<LanguageCode>(language);
+  const initialSpeakDoneRef = useRef<boolean>(false);
 
   const nextMedicine = appState.medicines.find((m) => m.status === 'pending');
   const takenCount = appState.medicines.filter((m) => m.status === 'taken').length;
@@ -159,10 +185,57 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
   const allTaken = !nextMedicine && totalCount > 0;
   const ui = LANG_UI[language];
 
-  // When user switches language (தமிழ் / हिंदी / EN), update VEYA's natural prompt and speak in that language!
+  // Speak automatically once on page load/reload in the selected language!
+  useEffect(() => {
+    if (initialSpeakDoneRef.current) return;
+    initialSpeakDoneRef.current = true;
+    const initialPrompt = getAgentCheckInPrompt(appState, language);
+    setVeyaReply(initialPrompt);
+
+    const timer = setTimeout(() => {
+      speakText(
+        initialPrompt,
+        language,
+        () => {
+          setAutoplayBlocked(false);
+          setIsSpeaking(true);
+        },
+        () => setIsSpeaking(false),
+        (err) => {
+          setIsSpeaking(false);
+          if (err?.name === 'NotAllowedError') {
+            setAutoplayBlocked(true);
+          }
+        }
+      );
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  // If browser blocked autoplay on reload, speak as soon as user interacts anywhere
+  useEffect(() => {
+    if (!autoplayBlocked) return;
+    const handleFirstTap = () => {
+      setAutoplayBlocked(false);
+      const text = getAgentCheckInPrompt(appState, language);
+      speakText(
+        text,
+        language,
+        () => setIsSpeaking(true),
+        () => setIsSpeaking(false),
+        () => setIsSpeaking(false)
+      );
+    };
+    window.addEventListener('pointerdown', handleFirstTap, { once: true });
+    return () => window.removeEventListener('pointerdown', handleFirstTap);
+  }, [autoplayBlocked, appState, language]);
+
+  // When user switches language (EN / தமிழ் / हिंदी / ಕನ್ನಡ), update VEYA's natural prompt and speak in that language!
   useEffect(() => {
     if (prevLangRef.current !== language) {
       prevLangRef.current = language;
+      setAutoplayBlocked(false);
       const checkInText = getAgentCheckInPrompt(appState, language);
       setVeyaReply(checkInText);
       setTranscript('');
@@ -185,7 +258,7 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
         const recognition = new SpeechRecognition();
         recognition.continuous = false;
         recognition.interimResults = false;
-        recognition.lang = language === 'ta' ? 'ta-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
+        recognition.lang = getLocaleForLang(language);
 
         recognition.onstart = () => {
           setIsListening(true);
@@ -321,6 +394,8 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
         ? 'ஆமாம், மாத்திரை போட்டுட்டேன்'
         : language === 'hi'
         ? 'हाँ, मैंने दवा ले ली'
+        : language === 'kn'
+        ? 'ಹೌದು, ಮಾತ್ರೆ ತೆಗೆದುಕೊಂಡೆ'
         : 'Yes, I have taken it';
     setTranscript(query);
     const res = markNextPendingMedicineTaken();
@@ -332,7 +407,9 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
           ? `ரொம்ப நல்லது அம்மா! ${res.updatedMedicine.name} போட்டுட்டீங்கனு குறிச்சுட்டேன். கொஞ்சம் தண்ணி குடிங்க.`
           : language === 'hi'
           ? `बहुत बढ़िया अम्मा! मैंने ${res.updatedMedicine.name} को दर्ज कर लिया है। थोड़ा पानी पी लीजिए।`
-          : `Wonderful, Amma! I have marked your ${res.updatedMedicine.name} as taken. Please drink some water.`;
+          : language === 'kn'
+          ? `ತುಂಬಾ ಒಳ್ಳೆಯದು ಅಮ್ಮ! ${res.updatedMedicine.name} ತೆಗೆದುಕೊಂಡಿದ್ದೀರಿ ಎಂದು ಗುರುತಿಸಿದ್ದೇನೆ. ಸ್ವಲ್ಪ ನೀರು ಕುಡಿಯಿರಿ.`
+          : `Wonderful, Mom! I have marked your ${res.updatedMedicine.name} as taken. Please drink some water.`;
       setVeyaReply(reply);
       speakText(
         reply,
@@ -346,7 +423,9 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
           ? 'அம்மா, இன்னைக்கு எல்லா மாத்திரையும் நீங்க போட்டுட்டீங்க!'
           : language === 'hi'
           ? 'अम्मा, आज की सारी दवाइयाँ पहले ही हो चुकी हैं!'
-          : 'Amma, all your scheduled medicines for today are already taken!';
+          : language === 'kn'
+          ? 'ಅಮ್ಮ, ಇಂದಿನ ಎಲ್ಲಾ ಮಾತ್ರೆಗಳನ್ನು ನೀವು ಈಗಾಗಲೇ ತೆಗೆದುಕೊಂಡಿದ್ದೀರಿ!'
+          : 'Mom, all your scheduled medicines for today are already taken!';
       setVeyaReply(reply);
       speakText(
         reply,
@@ -364,7 +443,9 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
           ? `அம்மா, ${med.name} மாத்திரையை நீங்க ${med.takenAt || med.time} மணிக்கு போட்டுட்டீங்க.`
           : language === 'hi'
           ? `अम्मा, आपने ${med.name} दवा ${med.takenAt || med.time} बजे ले ली है।`
-          : `Amma, you already took ${med.name} at ${med.takenAt || med.time}.`;
+          : language === 'kn'
+          ? `ಅಮ್ಮ, ನೀವು ${med.name} ಮಾತ್ರೆಯನ್ನು ${med.takenAt || med.time} ಗಂಟೆಗೆ ತೆಗೆದುಕೊಂಡಿದ್ದೀರಿ.`
+          : `Mom, you already took ${med.name} at ${med.takenAt || med.time}.`;
       setVeyaReply(text);
       speakText(
         text,
@@ -385,7 +466,9 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
           ? `நல்லது அம்மா! ${res.updatedMedicine.name} போட்டுட்டீங்கனு குறிச்சுட்டேன்.`
           : language === 'hi'
           ? `शाबाश अम्मा! ${res.updatedMedicine.name} को दर्ज कर लिया गया है।`
-          : `Good job, Amma! ${res.updatedMedicine.name} is now marked as taken.`;
+          : language === 'kn'
+          ? `ಶಹಬ್ಬಾಸ್ ಅಮ್ಮ! ${res.updatedMedicine.name} ತೆಗೆದುಕೊಂಡಿದ್ದೀರಿ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.`
+          : `Good job, Mom! ${res.updatedMedicine.name} is now marked as taken.`;
       setVeyaReply(text);
       speakText(
         text,
@@ -403,7 +486,9 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
         ? `அம்மா, ${med.name} (${med.dosage}), ${med.time} மணிக்கு போடணும். ${med.instructions}. இப்போ போட்டுட்டீங்களா?`
         : language === 'hi'
         ? `अम्मा, ${med.name} (${med.dosage}), ${med.time} बजे लेनी है। ${med.instructions}। क्या आपने ले ली?`
-        : `Amma, your ${med.name}, ${med.dosage} is scheduled for ${med.time}. ${med.instructions}. Have you taken it?`;
+        : language === 'kn'
+        ? `ಅಮ್ಮ, ನಿಮ್ಮ ${med.name} (${med.dosage}) ಮಾತ್ರೆಯನ್ನು ${med.time} ಗಂಟೆಗೆ ತೆಗೆದುಕೊಳ್ಳಬೇಕು. ${med.instructions}. ತೆಗೆದುಕೊಂಡಿದ್ದೀರಾ?`
+        : `Mom, your ${med.name}, ${med.dosage} is scheduled for ${med.time}. ${med.instructions}. Have you taken it?`;
     setVeyaReply(text);
     speakText(
       text,
@@ -422,7 +507,9 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
         ? 'பயப்படாதீங்க அம்மா! கார்த்திக்குக்கு அவசர தகவல் அனுப்பிட்டேன். நீங்க அமைதியா உட்காருங்க, கார்த்திக் இப்போ கால் பண்ணுவாரு.'
         : language === 'hi'
         ? 'घबराइए मत अम्मा! मैंने कार्तिक को तुरंत इमरजेंसी अलर्ट भेज दिया है। आप आराम से बैठें, वे अभी कॉल कर रहे हैं।'
-        : 'Emergency alert sent to Karthik, Amma! Please sit comfortably. Karthik is calling you now.';
+        : language === 'kn'
+        ? 'ಭಯಪಡಬೇಡಿ ಅಮ್ಮ! ಕಾರ್ತಿಕ್‌ಗೆ ತುರ್ತು ಸಂದೇಶ ಕಳುಹಿಸಿದ್ದೇನೆ. ದಯವಿಟ್ಟು ಆರಾಮವಾಗಿ ಕುಳಿತುಕೊಳ್ಳಿ, ಕಾರ್ತಿಕ್ ಈಗ ಕರೆ ಮಾಡುತ್ತಾರೆ.'
+        : 'Emergency alert sent to Karthik, Mom! Please sit comfortably. Karthik is calling you now.';
     setVeyaReply(text);
     speakText(
       text,
@@ -440,7 +527,9 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
         ? 'அவசர நிலை சரியாயிடுச்சு அம்மா. நீங்க பாதுகாப்பா இருக்கீங்கனு தெரிஞ்சு ரொம்ப சந்தோஷம்.'
         : language === 'hi'
         ? 'इमरजेंसी अलर्ट बंद कर दिया गया है। आप सुरक्षित हैं यह जानकर अच्छा लगा अम्मा।'
-        : 'Emergency alert is now resolved. I am glad you are safe, Amma.';
+        : language === 'kn'
+        ? 'ತುರ್ತು ಎಚ್ಚರಿಕೆ ಮುಗಿದಿದೆ ಅಮ್ಮ. ನೀವು ಸುರಕ್ಷಿತವಾಗಿದ್ದೀರಿ ಎಂದು ತಿಳಿದು ತುಂಬಾ ಸಂತೋಷವಾಯಿತು.'
+        : 'Emergency alert is now resolved. I am glad you are safe, Mom.';
     setVeyaReply(text);
     speakText(
       text,
@@ -480,6 +569,20 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
         largeTextMode ? 'text-lg' : 'text-base'
       }`}
     >
+      {/* Autoplay-blocked friendly tap prompt on reload */}
+      {autoplayBlocked && (
+        <button
+          onClick={() => {
+            setAutoplayBlocked(false);
+            handleReplaySpeech(getAgentCheckInPrompt(appState, language));
+          }}
+          className="mb-4 w-full py-2.5 px-4 rounded-2xl bg-[#0D665C] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md animate-pulse cursor-pointer"
+        >
+          <Volume2 className="w-4 h-4" />
+          <span>Tap anywhere to hear VEYA speak</span>
+        </button>
+      )}
+
       {/* Active Caregiver Nudge Banner */}
       {appState.activeNudge && (
         <div className="mb-5 p-4 sm:p-5 bg-[#0D665C] text-white rounded-3xl shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-pop-in">
@@ -795,7 +898,7 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
                     className="inline-flex items-center gap-1 px-3 py-1 bg-[#DCE5DC]/60 hover:bg-[#DCE5DC] rounded-xl text-[#0D665C] font-bold text-xs transition cursor-pointer"
                   >
                     <Volume2 className="w-3.5 h-3.5" />
-                    Hear in {language === 'ta' ? 'தமிழ்' : language === 'hi' ? 'हिंदी' : 'EN'}
+                    Hear in {language === 'ta' ? 'தமிழ்' : language === 'hi' ? 'हिंदी' : language === 'kn' ? 'ಕನ್ನಡ' : 'EN'}
                   </button>
                 </div>
 

@@ -888,4 +888,64 @@ router.post('/reset', (req, res) => {
   res.json({ success: true, message: 'Store reset to fresh demo state', state: fresh });
 });
 
+// 10. Zero-Key Multilingual Neural TTS Audio Proxy (English, Tamil, Hindi, Kannada)
+function splitTtsChunks(text, maxLen = 175) {
+  const words = String(text || '').trim().split(/\s+/);
+  const chunks = [];
+  let current = '';
+  for (const word of words) {
+    if ((current + ' ' + word).trim().length > maxLen) {
+      if (current) chunks.push(current.trim());
+      current = word;
+    } else {
+      current = (current + ' ' + word).trim();
+    }
+  }
+  if (current) chunks.push(current.trim());
+  return chunks.length ? chunks : [''];
+}
+
+router.get('/tts', async (req, res) => {
+  const text = String(req.query.text || '').trim();
+  const lang = String(req.query.lang || 'en').toLowerCase();
+  if (!text) {
+    return res.status(400).json({ error: 'Missing text parameter' });
+  }
+
+  const tlMap = {
+    en: 'en-IN',
+    ta: 'ta',
+    hi: 'hi',
+    kn: 'kn',
+  };
+  const tl = tlMap[lang] || 'en-IN';
+
+  try {
+    const chunks = splitTtsChunks(text, 175);
+    const buffers = [];
+    for (const chunk of chunks) {
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(chunk)}`;
+      const upstream = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          Referer: 'https://translate.google.com/',
+        },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ error: `Upstream TTS failed (${upstream.status})` });
+      }
+      const arr = await upstream.arrayBuffer();
+      buffers.push(Buffer.from(arr));
+    }
+
+    const merged = Buffer.concat(buffers);
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    return res.send(merged);
+  } catch (err) {
+    console.error('[TTS Proxy Error]', err.message);
+    return res.status(500).json({ error: 'TTS generation failed' });
+  }
+});
+
 module.exports = router;

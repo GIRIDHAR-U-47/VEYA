@@ -82,7 +82,7 @@ console.log(`✅ Test 5 Passed: Emergency alert raised. VEYA replied: "${emergen
 console.log('Test 6: Voice Intent: Cultural Greeting ("Vanakkam VEYA")');
 const greetingRes = processVoiceIntent('Vanakkam VEYA', state);
 assert.strictEqual(greetingRes.actionTaken, 'greeting');
-assert.ok(greetingRes.replyText.includes('Vanakkam Amma'));
+assert.ok(greetingRes.replyText.includes('Hello Mom!'));
 console.log(`✅ Test 6 Passed: Warm elder greeting verified.\n`);
 
 // 7. Caregiver Add Medicine & Chronological Sorting
@@ -136,27 +136,37 @@ assert.strictEqual(resetState.emergencyActive, false);
 console.log('✅ Test 10 Passed: Reset restored initial demo state cleanly.\n');
 
 // 11. Multilingual AI Agent Check-In & Conversational Yes/No Responses
-console.log('Test 11: Multilingual AI Agent Check-In & Yes/No Intents (Tamil, Hindi, English)');
+console.log('Test 11: Multilingual AI Agent Check-In & Yes/No Intents (English, Tamil, Hindi, Kannada)');
 const taPrompt = getAgentCheckInPrompt(resetState, 'ta');
 assert.ok(taPrompt.includes('வணக்கம் அம்மா') && taPrompt.includes('Metformin 500mg'));
 const hiPrompt = getAgentCheckInPrompt(resetState, 'hi');
 assert.ok(hiPrompt.includes('नमस्ते अम्मा') && hiPrompt.includes('Metformin 500mg'));
+const knPrompt = getAgentCheckInPrompt(resetState, 'kn');
+assert.ok(knPrompt.includes('ನಮಸ್ಕಾರ ಅಮ್ಮ') && knPrompt.includes('Metformin 500mg'));
 const enPrompt = getAgentCheckInPrompt(resetState, 'en');
-assert.ok(enPrompt.includes('did you take your Metformin 500mg'));
+assert.ok(enPrompt.includes('Hello Mom!') && enPrompt.includes('did you take your Metformin 500mg'));
 
-// Test "No, not yet" in Tamil & English (should NOT mark taken)
+// Test "No, not yet" in Tamil, Kannada & English (should NOT mark taken)
 const noResTa = processVoiceIntent('இல்ல, இன்னும் போடல', resetState, 'ta');
 assert.strictEqual(noResTa.actionTaken, 'dose_not_yet');
 assert.ok(noResTa.replyText.includes('பரவாயில்ல அம்மா'));
 
+const noResKn = processVoiceIntent('ಇಲ್ಲ, ಇನ್ನೂ ಇಲ್ಲ', resetState, 'kn');
+assert.strictEqual(noResKn.actionTaken, 'dose_not_yet');
+assert.ok(noResKn.replyText.includes('ಪರವಾಗಿಲ್ಲ ಅಮ್ಮ'));
+
 const noResEn = processVoiceIntent('No, not yet', resetState, 'en');
 assert.strictEqual(noResEn.actionTaken, 'dose_not_yet');
-assert.ok(noResEn.replyText.includes('No problem at all'));
+assert.ok(noResEn.replyText.includes('No problem at all, Mom!'));
 
-// Test "Yes, took it" in Hindi (should mark taken and reply in Hindi)
+// Test "Yes, took it" in Hindi & Kannada (should mark taken and reply in that language)
 const yesResHi = processVoiceIntent('हाँ, मैंने दवा ले ली', resetState, 'hi');
 assert.strictEqual(yesResHi.actionTaken, 'dose_marked');
 assert.ok(yesResHi.replyText.includes('बहुत बढ़िया अम्मा'));
-console.log('✅ Test 11 Passed: Multilingual AI Agent Check-In & Yes/No intents verified.\n');
+
+const yesResKn = processVoiceIntent('ಹೌದು, ಮಾತ್ರೆ ತೆಗೆದುಕೊಂಡೆ', resetState, 'kn');
+assert.strictEqual(yesResKn.actionTaken, 'dose_marked');
+assert.ok(yesResKn.replyText.includes('ತುಂಬಾ ಒಳ್ಳೆಯದು ಅಮ್ಮ'));
+console.log('✅ Test 11 Passed: Multilingual AI Agent Check-In & Yes/No intents verified (EN, TA, HI, KN).\n');
 
 console.log('🎉 ALL 11 UNIT & INTEGRATION TESTS PASSED WITH 100% SUCCESS!');

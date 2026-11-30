@@ -5,11 +5,30 @@ import { Navbar } from './components/Navbar';
 import { ParentHome } from './components/ParentHome';
 import { CaregiverDashboard } from './components/CaregiverDashboard';
 
-export type LanguageCode = 'ta' | 'hi' | 'en';
+export type LanguageCode = 'en' | 'ta' | 'hi' | 'kn';
+
+const LANG_STORAGE_KEY = 'veya_preferred_lang_v1';
 
 export default function App() {
   const [appState, setAppState] = useState<AppState>(() => loadAppState());
-  const [language, setLanguage] = useState<LanguageCode>('ta');
+  const [language, setLanguage] = useState<LanguageCode>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved === 'en' || saved === 'ta' || saved === 'hi' || saved === 'kn') {
+        return saved;
+      }
+    }
+    return 'en';
+  });
+
+  const handleLanguageChange = (lang: LanguageCode) => {
+    setLanguage(lang);
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
+    } catch {
+      // ignore
+    }
+  };
   const [activePage, setActivePage] = useState<'parent' | 'caregiver'>(() => {
     if (typeof window !== 'undefined') {
       const hash = window.location.hash.toLowerCase();
@@ -72,7 +91,7 @@ export default function App() {
         onNavigate={handlePageChange}
         appState={appState}
         language={language}
-        onLanguageChange={setLanguage}
+        onLanguageChange={handleLanguageChange}
       />
 
       {/* Main Content Area: Exactly 2 Webpages */}

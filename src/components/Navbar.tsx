@@ -12,9 +12,10 @@ interface NavbarProps {
 }
 
 const LANGUAGES: { code: LanguageCode; label: string }[] = [
+  { code: 'en', label: 'EN' },
   { code: 'ta', label: 'தமிழ்' },
   { code: 'hi', label: 'हिंदी' },
-  { code: 'en', label: 'EN' },
+  { code: 'kn', label: 'ಕನ್ನಡ' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -39,20 +40,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
           </button>
 
-          {/* Right Controls: Language Pills + Desktop 2-Page Switcher */}
-          <div className="flex items-center gap-3 md:gap-5">
-            {/* Language Pill Selector (தமிழ் / हिंदी / EN) */}
-            <div className="flex items-center gap-1.5">
+          {/* Right Controls: Compact Language Pills + Desktop 2-Page Switcher */}
+          <div className="flex items-center gap-2 md:gap-4">
+            {/* Compact Language Pill Selector (EN / தமிழ் / हिंदी / ಕನ್ನಡ) */}
+            <div className="flex items-center gap-1" role="group" aria-label="Select Language">
               {LANGUAGES.map((lang) => {
                 const isActive = language === lang.code;
                 return (
                   <button
                     key={lang.code}
                     onClick={() => onLanguageChange(lang.code)}
-                    className={`px-3 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer active:scale-95 border ${
+                    className={`px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold transition-all cursor-pointer active:scale-95 border whitespace-nowrap ${
                       isActive
                         ? 'bg-[#0D665C] text-white border-[#0D665C] shadow-xs'
-                        : 'bg-transparent text-[#0D665C] border-[#0D665C]/60 hover:bg-[#0D665C]/10'
+                        : 'bg-white/70 text-[#0D665C] border-[#0D665C]/40 hover:bg-[#0D665C]/10'
                     }`}
                   >
                     {lang.label}
