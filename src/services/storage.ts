@@ -199,7 +199,7 @@ export function triggerEmergencyAlert(source: string = 'Parent Emergency Button'
     timestamp: new Date().toISOString(),
     timeFormatted: timeStr,
     type: 'emergency',
-    message: `🚨 EMERGENCY HELP ALERT triggered by Amma`,
+    message: `EMERGENCY HELP ALERT triggered by Mom/Amma`,
     details: `Triggered via ${source}. Caregiver notification sent immediately.`,
     isEmergency: true,
   };
@@ -220,8 +220,8 @@ export function resolveEmergencyAlert(): AppState {
     timestamp: new Date().toISOString(),
     timeFormatted: timeStr,
     type: 'emergency',
-    message: `✅ Emergency alert resolved by Caregiver`,
-    details: `Checked on Amma at ${timeStr}. Status back to normal.`,
+    message: `Emergency alert resolved by Caregiver`,
+    details: `Checked on Mom/Amma at ${timeStr}. Status back to normal.`,
     isEmergency: false,
   };
 

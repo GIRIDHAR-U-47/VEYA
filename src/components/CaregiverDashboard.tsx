@@ -17,6 +17,7 @@ import {
   Trash2,
   Search,
   Sparkles,
+  Utensils,
 } from 'lucide-react';
 import { AppState } from '../types';
 import {
@@ -462,8 +463,9 @@ export const CaregiverDashboard: React.FC<CaregiverDashboardProps> = ({
                               {med.dosage}
                             </span>
                           </div>
-                          <p className="text-xs text-[#5A6B7C] mt-1 font-medium">
-                            🥣 {med.instructions}
+                          <p className="text-xs text-[#5A6B7C] mt-1 font-medium flex items-center gap-1.5">
+                            <Utensils className="w-3.5 h-3.5 text-[#0D665C] shrink-0" />
+                            <span>{med.instructions}</span>
                           </p>
                           {isTaken && med.takenAt && (
                             <p className="text-[11px] font-bold text-[#1A6D3B] mt-1">

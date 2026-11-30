@@ -15,6 +15,8 @@ import {
   Check,
   ChevronRight,
   Sparkles,
+  Utensils,
+  Info,
 } from 'lucide-react';
 import { AppState, Medicine } from '../types';
 import { LanguageCode } from '../App';
@@ -58,18 +60,18 @@ const LANG_UI: Record<
     takenBtn: string;
     allTakenBtn: string;
     disclaimer: string;
-    quickReplies: { label: string; query: string; isEmergency?: boolean }[];
+    quickReplies: { label: string; query: string; icon: 'check' | 'clock' | 'pill' | 'alert'; isEmergency?: boolean }[];
   }
 > = {
   ta: {
-    greeting: 'வணக்கம், அம்மா! 🙏',
+    greeting: 'வணக்கம், அம்மா!',
     headlinePending: (med) => `அம்மா, உங்க ${med} மாத்திரை போட வேண்டிய நேரம்.`,
     headlineDone: 'அம்மா, இன்னைக்கு எல்லா மாத்திரையும் போட்டாச்சு!',
     listening: 'கேட்கிறேன்... அம்மா பேசுங்க',
     speaking: 'VEYA பேசுகிறது...',
     tapPrompt: 'பேச மைக்ரோஃபோனை அழுத்துங்க',
     tapMicSub: 'Tap “Talk to VEYA”',
-    askRoutineBtn: '🎙️ அம்மாவிடம் கேளுங்க (Check-In)',
+    askRoutineBtn: 'அம்மாவிடம் கேளுங்க (Check-In)',
     typeInstead: 'Type instead',
     hideKeyboard: 'Hide keyboard',
     typePlaceholder: 'இங்கே டைப் செய்யவும் (உதா: போட்டுட்டேன்)...',
@@ -78,21 +80,21 @@ const LANG_UI: Record<
     allTakenBtn: 'இன்னைக்கு எல்லாம் போட்டாச்சு',
     disclaimer: 'VEYA is not a doctor.\nAsk your doctor about dosage.',
     quickReplies: [
-      { label: '✅ ஆமாம், போட்டுட்டேன்', query: 'ஆமாம், மாத்திரை போட்டுட்டேன்' },
-      { label: '⏳ இல்ல, இன்னும் போடல', query: 'இல்ல, இன்னும் போடல' },
-      { label: '💊 அடுத்த மாத்திரை என்ன?', query: 'அடுத்த மாத்திரை என்ன?' },
-      { label: '🚨 உதவி வேணும்', query: 'உதவி வேணும்', isEmergency: true },
+      { label: 'ஆமாம், போட்டுட்டேன்', query: 'ஆமாம், மாத்திரை போட்டுட்டேன்', icon: 'check' },
+      { label: 'இல்ல, இன்னும் போடல', query: 'இல்ல, இன்னும் போடல', icon: 'clock' },
+      { label: 'அடுத்த மாத்திரை என்ன?', query: 'அடுத்த மாத்திரை என்ன?', icon: 'pill' },
+      { label: 'உதவி வேணும்', query: 'உதவி வேணும்', icon: 'alert', isEmergency: true },
     ],
   },
   hi: {
-    greeting: 'नमस्ते, अम्मा! 🙏',
+    greeting: 'नमस्ते, अम्मा!',
     headlinePending: (med) => `अम्मा, आपकी ${med} दवा लेने का समय हो गया है।`,
     headlineDone: 'अम्मा, आज की सारी दवाइयाँ पूरी हो गईं!',
     listening: 'सुन रही हूँ... अम्मा बोलिए',
     speaking: 'VEYA बोल रही है...',
     tapPrompt: 'बात करने के लिए माइक दबाएँ',
     tapMicSub: 'Tap “Talk to VEYA”',
-    askRoutineBtn: '🎙️ अम्मा से पूछें (AI Check-In)',
+    askRoutineBtn: 'अम्मा से पूछें (AI Check-In)',
     typeInstead: 'Type instead',
     hideKeyboard: 'Hide keyboard',
     typePlaceholder: 'यहाँ लिखें (जैसे: हाँ ले ली)...',
@@ -101,21 +103,21 @@ const LANG_UI: Record<
     allTakenBtn: 'आज की सारी दवाइयाँ हो गईं',
     disclaimer: 'VEYA is not a doctor.\nAsk your doctor about dosage.',
     quickReplies: [
-      { label: '✅ हाँ, मैंने ले ली', query: 'हाँ, मैंने दवा ले ली' },
-      { label: '⏳ नहीं, अभी नहीं ली', query: 'नहीं, अभी नहीं ली' },
-      { label: '💊 अगली दवा कौन सी है?', query: 'अगली दवा कौन सी है?' },
-      { label: '🚨 मदद चाहिए', query: 'मदद चाहिए', isEmergency: true },
+      { label: 'हाँ, मैंने ले ली', query: 'हाँ, मैंने दवा ले ली', icon: 'check' },
+      { label: 'नहीं, अभी नहीं ली', query: 'नहीं, अभी नहीं ली', icon: 'clock' },
+      { label: 'अगली दवा कौन सी है?', query: 'अगली दवा कौन सी है?', icon: 'pill' },
+      { label: 'मदद चाहिए', query: 'मदद चाहिए', icon: 'alert', isEmergency: true },
     ],
   },
   en: {
-    greeting: 'Hello, Mom! 🙏',
+    greeting: 'Hello, Mom!',
     headlinePending: (med) => `Mom, it is time for your ${med}.`,
     headlineDone: 'Mom, all your tablets are taken today!',
     listening: 'Listening... please speak',
     speaking: 'VEYA is speaking...',
     tapPrompt: 'Tap microphone to talk to VEYA',
     tapMicSub: 'Tap “Talk to VEYA”',
-    askRoutineBtn: '🎙️ VEYA Check-In (Ask Mom)',
+    askRoutineBtn: 'VEYA Check-In (Ask Mom)',
     typeInstead: 'Type instead',
     hideKeyboard: 'Hide keyboard',
     typePlaceholder: 'Type to VEYA (e.g. Yes I took it / Not yet)...',
@@ -124,21 +126,21 @@ const LANG_UI: Record<
     allTakenBtn: 'All Taken Today',
     disclaimer: 'VEYA is not a doctor.\nAsk your doctor about dosage.',
     quickReplies: [
-      { label: '✅ Yes, I took it', query: 'Yes, I took my medicine' },
-      { label: '⏳ No, not yet', query: 'No, not yet' },
-      { label: '💊 What is my next tablet?', query: 'What is my next medicine?' },
-      { label: '🚨 I need help', query: 'Help me', isEmergency: true },
+      { label: 'Yes, I took it', query: 'Yes, I took my medicine', icon: 'check' },
+      { label: 'No, not yet', query: 'No, not yet', icon: 'clock' },
+      { label: 'What is my next tablet?', query: 'What is my next medicine?', icon: 'pill' },
+      { label: 'I need help', query: 'Help me', icon: 'alert', isEmergency: true },
     ],
   },
   kn: {
-    greeting: 'ನಮಸ್ಕಾರ, ಅಮ್ಮ! 🙏',
+    greeting: 'ನಮಸ್ಕಾರ, ಅಮ್ಮ!',
     headlinePending: (med) => `ಅಮ್ಮ, ನಿಮ್ಮ ${med} ಮಾತ್ರೆ ತೆಗೆದುಕೊಳ್ಳುವ ಸಮಯವಾಗಿದೆ.`,
     headlineDone: 'ಅಮ್ಮ, ಇಂದಿನ ಎಲ್ಲಾ ಮಾತ್ರೆಗಳನ್ನು ತೆಗೆದುಕೊಂಡಿದ್ದೀರಿ!',
     listening: 'ಕೇಳುತ್ತಿದ್ದೇನೆ... ಅಮ್ಮ ಮಾತನಾಡಿ',
     speaking: 'VEYA ಮಾತನಾಡುತ್ತಿದೆ...',
     tapPrompt: 'ಮಾತನಾಡಲು ಮೈಕ್ರೋಫೋನ್ ಒತ್ತಿ',
     tapMicSub: 'Tap “Talk to VEYA”',
-    askRoutineBtn: '🎙️ ಅಮ್ಮನನ್ನು ಕೇಳಿ (AI Check-In)',
+    askRoutineBtn: 'ಅಮ್ಮನನ್ನು ಕೇಳಿ (AI Check-In)',
     typeInstead: 'Type instead',
     hideKeyboard: 'Hide keyboard',
     typePlaceholder: 'ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ (ಉದಾ: ಹೌದು ತೆಗೆದುಕೊಂಡೆ)...',
@@ -147,10 +149,10 @@ const LANG_UI: Record<
     allTakenBtn: 'ಇಂದಿನ ಎಲ್ಲಾ ಮಾತ್ರೆ ಮುಗಿದಿದೆ',
     disclaimer: 'VEYA is not a doctor.\nAsk your doctor about dosage.',
     quickReplies: [
-      { label: '✅ ಹೌದು, ತೆಗೆದುಕೊಂಡೆ', query: 'ಹೌದು, ಮಾತ್ರೆ ತೆಗೆದುಕೊಂಡೆ' },
-      { label: '⏳ ಇಲ್ಲ, ಇನ್ನೂ ಇಲ್ಲ', query: 'ಇಲ್ಲ, ಇನ್ನೂ ಇಲ್ಲ' },
-      { label: '💊 ಮುಂದಿನ ಮಾತ್ರೆ ಯಾವುದು?', query: 'ಮುಂದಿನ ಮಾತ್ರೆ ಯಾವುದು?' },
-      { label: '🚨 ಸಹಾಯ ಬೇಕು', query: 'ಸಹಾಯ ಬೇಕು', isEmergency: true },
+      { label: 'ಹೌದು, ತೆಗೆದುಕೊಂಡೆ', query: 'ಹೌದು, ಮಾತ್ರೆ ತೆಗೆದುಕೊಂಡೆ', icon: 'check' },
+      { label: 'ಇಲ್ಲ, ಇನ್ನೂ ಇಲ್ಲ', query: 'ಇಲ್ಲ, ಇನ್ನೂ ಇಲ್ಲ', icon: 'clock' },
+      { label: 'ಮುಂದಿನ ಮಾತ್ರೆ ಯಾವುದು?', query: 'ಮುಂದಿನ ಮಾತ್ರೆ ಯಾವುದು?', icon: 'pill' },
+      { label: 'ಸಹಾಯ ಬೇಕು', query: 'ಸಹಾಯ ಬೇಕು', icon: 'alert', isEmergency: true },
     ],
   },
 };
@@ -751,13 +753,17 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
                   setTranscript(item.query);
                   handleProcessVoiceQuery(item.query);
                 }}
-                className={`shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold border transition active:scale-95 cursor-pointer shadow-xs ${
+                className={`shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold border transition active:scale-95 cursor-pointer shadow-xs inline-flex items-center gap-1.5 ${
                   item.isEmergency
                     ? 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'
                     : 'bg-white text-[#0D665C] border-[#DFD8C2] hover:bg-[#DCE5DC]/50'
                 }`}
               >
-                {item.label}
+                {item.icon === 'check' && <Check className="w-3.5 h-3.5 text-[#1A6D3B]" />}
+                {item.icon === 'clock' && <Clock className="w-3.5 h-3.5 text-amber-600" />}
+                {item.icon === 'pill' && <Pill className="w-3.5 h-3.5 text-[#0D665C]" />}
+                {item.icon === 'alert' && <AlertTriangle className="w-3.5 h-3.5 text-red-600" />}
+                <span>{item.label}</span>
               </button>
             ))}
           </div>
@@ -830,8 +836,9 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
         {(showTypeBox || micError) && (
           <div className="w-full max-w-lg mt-4 bg-white border border-[#DFD8C2] rounded-3xl p-4 text-left shadow-xs animate-pop-in">
             {micError && (
-              <p className="mb-3 text-xs text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
-                ℹ️ {micError}
+              <p className="mb-3 text-xs text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-200 flex items-center gap-2">
+                <Info className="w-4 h-4 shrink-0 text-amber-700" />
+                <span>{micError}</span>
               </p>
             )}
 
@@ -902,8 +909,9 @@ export const ParentHome: React.FC<ParentHomeProps> = ({
                   </button>
                 </div>
 
-                <p className="mt-3 text-sm text-[#5A6B7C] font-medium bg-[#FDF7E7] p-3 rounded-2xl border border-[#EAE2CC]">
-                  🥣 {nextMedicine.instructions}
+                <p className="mt-3 text-sm text-[#5A6B7C] font-medium bg-[#FDF7E7] p-3 rounded-2xl border border-[#EAE2CC] flex items-center gap-2">
+                  <Utensils className="w-4 h-4 text-[#0D665C] shrink-0" />
+                  <span>{nextMedicine.instructions}</span>
                 </p>
               </div>
             ) : (
