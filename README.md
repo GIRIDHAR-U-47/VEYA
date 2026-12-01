@@ -12,8 +12,7 @@
 ![Docker](https://img.shields.io/badge/Docker-Ready-0D665C?style=for-the-badge&logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-E67E22?style=for-the-badge)
 
-[Quick Start](#-quick-start) • [Product Pitch](#-the-problem--our-solution) • [Architecture](#-tech-stack--architecture) • [API & Voice](#-multilingual-voice-engine)
-
+• [Website (Live Demo)](https://veya-parent.vercel.app/) • 
 </div>
 
 ---
