@@ -10,7 +10,6 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-0D665C?style=for-the-badge&logo=tailwind-css&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-Node_20-1A6D3B?style=for-the-badge&logo=express&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Ready-0D665C?style=for-the-badge&logo=docker&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-E67E22?style=for-the-badge)
 
 • [Website (Live Demo)](https://veya-parent.vercel.app/) • 
 </div>
