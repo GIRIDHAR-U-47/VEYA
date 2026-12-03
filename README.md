@@ -1,120 +1,308 @@
+
 <div align="center">
-<p align="center">
-  <img src="VEYA.png" alt="Banner" width="1280" height="460" />
-</p>
 
-### *Voice-First Multilingual Medicine Companion for Elderly Parents & Caregivers*
+<img src="VEYA.png" alt="VEYA — Voice-First Family Care" width="100%" />
 
-![React](https://img.shields.io/badge/React-19-0D665C?style=for-the-badge&logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5+-1C2A39?style=for-the-badge&logo=typescript&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-0D665C?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![Express](https://img.shields.io/badge/Express-Node_20-1A6D3B?style=for-the-badge&logo=express&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Ready-0D665C?style=for-the-badge&logo=docker&logoColor=white)
+<br/>
 
-• [Website (Live Demo)](https://veya-parent.vercel.app/) • 
+# VEYA
+
+### Care that never misses a voice.
+
+**A voice-first multilingual medicine companion for elderly parents and their families.**
+
+<br/>
+
+[**Live Demo ↗**](https://veya-parent.vercel.app/)
+
+<br/>
+
+![React](https://img.shields.io/badge/React-19-0D665C?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5+-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Express](https://img.shields.io/badge/Express-Node.js-444444?style=flat-square&logo=express&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker&logoColor=white)
+
+<br/>
+
+*Designed with care. Built with technology. Made for families.*
+
 </div>
 
 ---
 
-## Introduction
+## The idea behind VEYA
 
-**VEYA** is a voice-first, zero-key healthcare companion built to bridge the daily medication adherence gap between **elderly parents** and their **family caregivers**.
+Managing daily medication shouldn't be complicated, especially for elderly parents living independently or away from their children.
 
-Millions of elderly parents manage complex daily prescriptions while living independently or away from their children. Traditional pill-reminder apps rely on tiny text, English-only notifications, and complex multi-screen menus — creating friction for seniors and anxiety for families.
+Traditional medication reminder applications often depend on small text, complex navigation, and English-only notifications. VEYA takes a different approach.
 
-**VEYA replaces complex menus with a warm, human-like voice conversation.** With one tap (or automatically on load), VEYA greets **Mom** (or **Amma** in Tamil, Hindi, and Kannada), asks whether she has taken her scheduled tablet, logs her response in real time, and syncs instantly with the Caregiver Dashboard.
+**VEYA brings medication management closer to a natural conversation.**
 
----
+With a simple voice interaction, parents can confirm their medication, ask about upcoming reminders, and request help. Family caregivers can monitor medication activity through a dedicated dashboard.
 
-## The Problem & Our Solution
-
-| Challenge in Elderly Care | Traditional Reminder Apps | VEYA Companion |
-| :--- | :--- | :--- |
-| **Small UI & Menu Fatigue** | Tiny buttons, multi-tab forms, confusing alerts | **One-tap concentric voice button** + large typography & "Aa Large" toggle |
-| **Language Barrier** | English-only notifications | **4 Languages**: English (*Mom*), Tamil (*அம்மா*), Hindi (*अम्मा*), Kannada (*ಅಮ್ಮ*) |
-| **Passive Notifications** | Easy-to-ignore phone buzzes | **Proactive AI Check-In** that speaks naturally and listens for *Yes / Not Yet / Help* |
-| **Caregiver Blind Spots** | Families only find out days later | **Live Caregiver Dashboard** with adherence ring, nudges, activity log & SOS alerts |
-| **Deployment Friction** | Requires paid API keys & cloud setup | **Zero-Key Architecture**: runs out-of-the-box on `localhost:3000` via Docker |
+> A familiar voice for parents. Peace of mind for families.
 
 ---
 
-## Key Features
+## Experience VEYA
 
-### 1. Parent Home (`/`)
-- **Speak-on-Load & Proactive Check-In**: Automatically greets Mom/Amma in the selected language and asks about the next pending tablet.
-- **Multilingual Voice Interaction**: Understands natural spoken or typed responses in **English, Tamil, Hindi, and Kannada** (confirmation, *"not yet"*, schedule queries, and emergency requests).
-- **Accessible Elder-First Design**: Warm cream (`#FDF7E7`) and deep teal (`#0D665C`) high-contrast palette, oversized touch targets, quick-reply chips, and an expandable **"Type instead"** fallback when microphone access is unavailable.
-- **One-Tap SOS Help**: Instantly raises an emergency alert visible on the Caregiver Dashboard.
+<table>
+<tr>
+<td width="50%" align="center">
 
-### 2. Caregiver Dashboard (`/#caregiver` or `/family`)
-- **Live Adherence Ring**: Real-time percentage gauge tracking **Taken**, **Pending**, and **Missed** doses.
-- **Schedule Management**: Add medicines with dosage, reminder time, quick-fill presets, and meal instructions; mark doses taken/missed or remove items.
-- **Gentle Nudge**: Send a live reminder banner directly to the Parent Home screen.
-- **Emergency & Activity Feed**: Real-time SOS alert banner with one-tap resolution and a chronological log of voice confirmations and caregiver actions.
+### For Parents
 
----
+<img src="screenshots/parent-home.png" alt="VEYA Parent Home" width="100%" />
 
-## Multilingual Voice Engine
+**Simple. Accessible. Voice-first.**
 
-Most devices lack local OS voice packs for regional Indian languages, causing standard Web Speech API synthesis to fall back silently to English. VEYA solves this with a **two-tier zero-key voice pipeline**:
+</td>
+<td width="50%" align="center">
 
-1. **Primary Neural Audio Proxy (`/api/tts`)**: Streams crisp `audio/mpeg` speech for `en-IN`, `ta`, `hi`, and `kn` without requiring any paid API key.
-2. **Offline Browser Fallback**: Automatically falls back to the browser's native `SpeechSynthesis` and `SpeechRecognition` (`en-IN`, `ta-IN`, `hi-IN`, `kn-IN`) when offline.
+### For Caregivers
 
----
+<img src="screenshots/caregiver-dashboard.png" alt="VEYA Caregiver Dashboard" width="100%" />
 
-## Tech Stack & Architecture
+**Connected. Informative. Reassuring.**
 
-- **Frontend**: React 19, TypeScript, Tailwind CSS v4, Lucide Icons, Vite
-- **Backend**: Node.js 20, Express (serves built SPA + `/api/tts` + `/api/status` on port `3000`)
-- **State & Sync**: `localStorage` persistence + custom event bus (`veya_state_updated`) + cross-tab `storage` listener for instant Parent ↔ Caregiver synchronization
-- **Containerization**: Multi-stage `Dockerfile` + `docker-compose.yml` with healthcheck
+</td>
+</tr>
+</table>
 
 ---
 
-## Quick Start
+## What makes VEYA different?
 
-VEYA requires **zero secret keys** and **no `.env` file** to run.
+| Traditional Experience | VEYA Experience |
+|:---|:---|
+| Complicated navigation | Simple, elder-friendly interface |
+| English-centric reminders | English, Tamil, Hindi and Kannada |
+| Passive notifications | Interactive voice check-ins |
+| Limited family visibility | Dedicated caregiver dashboard |
+| Manual medication tracking | Voice-based dose confirmation |
 
-### Option 1: One-Command Docker Startup (Recommended)
+---
+
+## Core Features
+
+### 01 · Parent Experience
+
+A simple interface designed around accessibility and independence.
+
+- **Voice-first check-ins** — Speaks to parents about scheduled medication.
+- **Multilingual interaction** — Supports English, Tamil, Hindi and Kannada.
+- **Natural responses** — Handles tested intents such as taken, not yet, schedule queries and help requests.
+- **Accessible interface** — Large typography, clear controls and high-contrast elements.
+- **Medication reminders** — Displays upcoming medication schedules.
+- **Emergency assistance** — One-tap SOS alerts for caregivers.
+- **Text alternative** — Allows interaction when microphone access is unavailable.
+
+### 02 · Caregiver Experience
+
+A centralized dashboard to keep families informed.
+
+- **Adherence overview** — Visualizes taken, pending and missed doses.
+- **Medication management** — Add and manage medication schedules and dosage details.
+- **Activity timeline** — View medication confirmations and caregiver actions.
+- **Gentle nudges** — Send reminder messages to the parent interface.
+- **Emergency alerts** — View and resolve SOS notifications.
+- **Schedule visibility** — Track daily medication routines.
+
+### 03 · Multilingual Voice Engine
+
+VEYA uses a two-tier voice pipeline to support regional language accessibility.
+
+| Component | Implementation |
+|:---|:---|
+| Primary voice output | `/api/tts` neural audio proxy |
+| Voice fallback | Browser SpeechSynthesis |
+| Speech recognition | Browser SpeechRecognition |
+| Supported languages | English, Tamil, Hindi, Kannada |
+| API key requirement | No mandatory secret keys for the core demo |
+
+The application automatically uses the available voice capabilities and falls back to browser-native speech functionality when needed.
+
+---
+
+## How VEYA Works
+
+<div align="center">
+
+**01 — Parent receives a reminder**
+
+↓
+
+**02 — VEYA speaks in the selected language**
+
+↓
+
+**03 — Parent responds through voice or text**
+
+↓
+
+**04 — Medication activity is recorded**
+
+↓
+
+**05 — Caregiver dashboard reflects the updated demo state**
+
+</div>
+
+---
+
+## Technology Stack
+
+<div align="center">
+
+| Layer | Technologies |
+|:---|:---|
+| Frontend | React 19, TypeScript, Vite |
+| Styling | Tailwind CSS v4 |
+| Icons | Lucide React |
+| Backend | Node.js 20, Express |
+| Voice | Web Speech APIs, TTS proxy |
+| State | localStorage, Custom Event Bus |
+| Synchronization | Cross-tab Storage Events |
+| Deployment | Docker, Docker Compose |
+
+</div>
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Parent Application] --> B[React + TypeScript]
+    C[Caregiver Dashboard] --> B
+
+    B --> D[Application State]
+    D --> E[localStorage]
+    D --> F[Custom Event Bus]
+    E --> G[Cross-tab Sync]
+    F --> G
+
+    B --> H[Express Backend]
+    H --> I[TTS API]
+    H --> J[Status API]
+
+    I --> K[Voice Output]
+    B --> L[Speech Recognition]
+```
+
+**Demo architecture note:** Parent and caregiver state is persisted locally and synchronized across browser tabs. This is not yet production-grade remote synchronization across separate devices.
+
+---
+
+## Getting Started
+
+VEYA is designed to run without mandatory API keys or external service configuration for its core demo functionality.
+
+### Prerequisites
+
+- Node.js 20+
+- npm
+- Docker (optional)
+
+### Option 1 — Docker (Recommended)
+
 ```bash
+git clone https://github.com/YOUR_USERNAME/VEYA.git
+
+cd VEYA
+
 docker compose up --build
 ```
-Open **`http://localhost:3000`** in your browser.
 
-### Option 2: Local Node.js Setup
+Open:
+
+```text
+http://localhost:3000
+```
+
+### Option 2 — Local Development
+
 ```bash
-# 1. Install dependencies
+# Install dependencies
 npm install
 
-# 2. Build the React + TypeScript frontend
+# Build the frontend
 npm run build
 
-# 3. Start the server on localhost:3000
+# Start the application
 npm start
 ```
-- **Parent Home**: `http://localhost:3000/`
-- **Caregiver Dashboard**: `http://localhost:3000/#caregiver` (or `http://localhost:3000/family`)
 
-### Environment Variables
-An optional [`.env.example`](.env.example) is included (`PORT=3000`, optional `GEMINI_API_KEY`). The app starts and runs all features without a `.env` file.
+### Application Routes
+
+| Experience | Route |
+|:---|:---|
+| Parent Home | `/` |
+| Caregiver Dashboard | `/#caregiver` |
+| Alternative Caregiver Route | `/family` |
 
 ---
 
-## Verification & Testing
+## Quality & Verification
 
-Run the automated unit & integration suite (covering initial state, voice intents in English/Tamil/Hindi/Kannada, caregiver CRUD, emergency resolution, and adherence math):
+Run the test suite:
+
 ```bash
 npm test
 ```
-Type-check and build verification:
+
+Verify TypeScript and production build:
+
 ```bash
-npx tsc --noEmit && npm run build
+npx tsc --noEmit
+npm run build
 ```
+
+The test suite covers:
+
+- Initial application state
+- Voice intents across supported languages
+- Caregiver medication management
+- Emergency alert resolution
+- Medication adherence calculations
+
+---
+
+## Product Vision
+
+VEYA aims to make everyday medication management more accessible for elderly people while helping families stay connected to their care routines.
+
+Future possibilities include:
+
+- Secure cross-device synchronization
+- Multi-caregiver family accounts
+- Push notifications and scheduled check-ins
+- Medication history and adherence analytics
+- Personalized voice experiences
+
+*The current release is an MVP demonstrating the core parent and caregiver experiences.*
 
 ---
 
 ## Safety & Medical Disclaimer
 
-> **VEYA is a medication adherence and reminder companion, not a medical device.**
-> It does not provide medical diagnosis, prescribe medication, or alter dosages. Always consult a qualified doctor regarding prescriptions and dosage schedules.
+> VEYA is a medication reminder and adherence companion, not a medical device.
+>
+> It does not diagnose medical conditions, prescribe medication, recommend dosage changes, or replace professional medical advice.
+>
+> Medication schedules and dosage information should always follow a qualified healthcare professional's instructions.
+
+---
+
+<div align="center">
+
+### Built with care. For the people who matter most.
+
+**VEYA**
+
+*Care that never misses a voice.*
+
+[Live Demo](https://veya-parent.vercel.app/)
+
+</div>
