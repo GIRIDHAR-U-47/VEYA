@@ -53,7 +53,7 @@ With a simple voice interaction, parents can confirm their medication, ask about
 
 ### For Parents
 
-<img src="screenshots/parent-home.png" alt="VEYA Parent Home" width="100%" />
+<img src="./parent-home.jpeg" alt="VEYA Parent Home" width="100%" />
 
 **Simple. Accessible. Voice-first.**
 
@@ -62,7 +62,7 @@ With a simple voice interaction, parents can confirm their medication, ask about
 
 ### For Caregivers
 
-<img src="screenshots/caregiver-dashboard.png" alt="VEYA Caregiver Dashboard" width="100%" />
+<img src="./caregiver-dashboard.jpeg" alt="VEYA Caregiver Dashboard" width="100%" />
 
 **Connected. Informative. Reassuring.**
 
