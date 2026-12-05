@@ -8,8 +8,8 @@ import {
   TextInput,
   ActivityIndicator,
   Platform,
-  StatusBar,
 } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LanguageCode, MedicineItem, MoodLevel } from '@shared/types';
@@ -288,7 +288,7 @@ function ParentAppShell() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      <StatusBar barStyle="dark-content" backgroundColor={VEYA_COLORS.cream} />
+      <StatusBar style="dark" />
 
       <View style={styles.appFrame}>
         {/* TOP HEADER BAR matching Reference Images 1 & 2 */}

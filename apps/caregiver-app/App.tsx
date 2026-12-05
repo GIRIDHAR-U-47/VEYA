@@ -8,9 +8,9 @@ import {
   TextInput,
   ActivityIndicator,
   Platform,
-  StatusBar,
   Linking,
 } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -95,7 +95,7 @@ function CaregiverAppShell() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      <StatusBar barStyle="dark-content" backgroundColor={VEYA_COLORS.cream} />
+      <StatusBar style="dark" />
 
       <View style={styles.appFrame}>
         {/* TOP HEADER matching Reference Image 2 Right Phone */}
