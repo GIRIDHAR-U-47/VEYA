@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@shared/*": ["../shared/*"],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "react-native": ["./node_modules/react-native/types_generated/index.d.ts"],
+      "react-native-svg": ["./node_modules/react-native-svg"],
+      "expo-speech": ["./node_modules/expo-speech"],
+      "expo-constants": ["./node_modules/expo-constants"],
+      "@react-native-async-storage/async-storage": ["./node_modules/@react-native-async-storage/async-storage"],
+      "@expo/vector-icons": ["./node_modules/@expo/vector-icons"],
+      "@expo/vector-icons/*": ["./node_modules/@expo/vector-icons/*"]
+    }
+  }
+}
