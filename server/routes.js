@@ -949,13 +949,45 @@ router.get('/tts', async (req, res) => {
   }
 });
 
-// -------------------- 11. REAL-TIME DUAL-APP SYNC ENDPOINTS --------------------
+// -------------------- 11. REAL-TIME UNIFIED APP SYNC & FAMILY AUTH --------------------
 router.get('/sync/health', (req, res) => {
   res.json({
     ok: true,
-    service: 'VEYA Real-Time Dual-App Sync',
+    service: 'VEYA Real-Time Family Care Sync',
     timestamp: new Date().toISOString(),
   });
+});
+
+router.post('/sync/auth/register-parent', (req, res) => {
+  const result = syncEngine.registerParent(req.body || {});
+  if (result.error) {
+    return res.status(400).json({ error: result.error });
+  }
+  res.status(201).json({ success: true, ...result });
+});
+
+router.post('/sync/auth/register-caregiver', (req, res) => {
+  const result = syncEngine.registerCaregiver(req.body || {});
+  if (result.error) {
+    return res.status(400).json({ error: result.error });
+  }
+  res.status(201).json({ success: true, ...result });
+});
+
+router.post('/sync/auth/login', (req, res) => {
+  const result = syncEngine.loginAccount(req.body || {});
+  if (result.error) {
+    return res.status(401).json({ error: result.error });
+  }
+  res.json({ success: true, ...result });
+});
+
+router.get('/sync/auth/account/:id', (req, res) => {
+  const result = syncEngine.getAccountStatus(req.params.id);
+  if (result.error) {
+    return res.status(404).json({ error: result.error });
+  }
+  res.json({ success: true, ...result });
 });
 
 router.get('/sync/room/:code', (req, res) => {
@@ -969,6 +1001,9 @@ router.post('/sync/room/:code/action', (req, res) => {
     return res.status(400).json({ error: 'Missing action type' });
   }
   const result = syncEngine.applyAction(req.params.code, type, payload);
+  if (result && result.error) {
+    return res.status(result.status || 403).json({ error: result.error, room: result.room });
+  }
   res.json({ success: true, ...result });
 });
 

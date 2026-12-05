@@ -111,27 +111,86 @@ function createInitialMedicines() {
   ];
 }
 
-function createInitialRoomState(roomCode = 'VEYA-101') {
+function defaultCaregiverPermissions(overrides = {}) {
+  return {
+    canAddMedicine: true,
+    canEditMedicine: true,
+    canDeleteMedicine: true,
+    canSendReminders: true,
+    canViewAlerts: true,
+    ...overrides,
+  };
+}
+
+function createInitialRoomState(roomCode = 'VEYA-101', options = {}) {
   const now = Date.now();
-  const medicines = createInitialMedicines();
+  const medicines = options.emptyMedicines ? [] : createInitialMedicines();
+  const parentName = options.parentName || 'Kalyani Amma';
+  const honorific = options.honorific || (parentName.split(' ').pop() || 'Amma');
+  const parentPhone = options.parentPhone || '+91 98401 11122';
+  const language = options.language || 'en';
+  const isDemo = roomCode === 'VEYA-101' && !options.custom;
+  const members = isDemo
+    ? [
+        {
+          id: 'cg-karthik',
+          name: 'Karthik',
+          phone: '+91 98401 23456',
+          relation: 'Son',
+          status: 'approved',
+          joinedAt: 'Joined 2 weeks ago',
+          permissions: defaultCaregiverPermissions(),
+        },
+        {
+          id: 'cg-priya',
+          name: 'Priya',
+          phone: '+91 98401 23457',
+          relation: 'Daughter',
+          status: 'approved',
+          joinedAt: 'Joined 2 weeks ago',
+          permissions: defaultCaregiverPermissions(),
+        },
+        {
+          id: 'cg-arjun',
+          name: 'Arjun',
+          phone: '+91 98401 23458',
+          relation: 'Son',
+          status: 'approved',
+          joinedAt: 'Joined 1 week ago',
+          permissions: defaultCaregiverPermissions({ canEditMedicine: false, canDeleteMedicine: false }),
+        },
+        {
+          id: 'cg-divya',
+          name: 'Divya',
+          phone: '+91 98401 23459',
+          relation: 'Daughter',
+          status: 'pending',
+          requestedAt: 'Just now',
+          permissions: defaultCaregiverPermissions(),
+        },
+      ]
+    : [];
+
   return {
     roomCode,
+    parentId: options.parentId || 'parent-demo',
     version: 1,
     updatedAt: new Date().toISOString(),
     parentProfile: {
-      name: 'Kalyani Amma',
-      honorific: 'Amma',
+      name: parentName,
+      honorific,
       age: 72,
-      location: 'Madurai, Tamil Nadu',
-      phone: '+91 98401 11122',
-      preferredLanguage: 'en',
+      location: options.location || 'Madurai, Tamil Nadu',
+      phone: parentPhone,
+      preferredLanguage: language,
       conditions: ['Type 2 Diabetes', 'Hypertension', 'Bone Care'],
     },
     caregiverProfile: {
-      name: 'Karthik',
-      relation: 'Son',
-      phone: '+91 98401 23456',
+      name: members[0]?.name || 'Family Caregiver',
+      relation: members[0]?.relation || 'Son / Daughter',
+      phone: members[0]?.phone || '+91 98401 23456',
     },
+    members,
     doctor: {
       name: 'Dr. Ramanathan',
       clinic: 'Meenakshi Family Care Clinic',
@@ -230,6 +289,8 @@ function createInitialRoomState(roomCode = 'VEYA-101') {
     presence: {
       parentOnline: false,
       caregiverOnline: false,
+      onlineCaregiverIds: [],
+      onlineCaregiverCount: 0,
       parentLastSeen: 'Just now',
       caregiverLastSeen: 'Just now',
     },
@@ -239,37 +300,260 @@ function createInitialRoomState(roomCode = 'VEYA-101') {
 class SyncEngine {
   constructor() {
     this.rooms = new Map();
-    this.wsClients = new Map(); // roomCode -> Set<{ ws, role }>
+    this.accounts = new Map();
+    this.wsClients = new Map(); // roomCode -> Set<{ ws, role, memberId, memberName }>
     this.loadFromDisk();
+  }
+
+  seedDemoAccounts() {
+    const demoAccounts = [
+      {
+        id: 'parent-demo',
+        role: 'parent',
+        name: 'Kalyani Amma',
+        phone: '+91 98401 11122',
+        pin: '1234',
+        roomCode: 'VEYA-101',
+        language: 'en',
+      },
+      {
+        id: 'cg-karthik',
+        role: 'caregiver',
+        name: 'Karthik',
+        phone: '+91 98401 23456',
+        relation: 'Son',
+        pin: '1234',
+        roomCode: 'VEYA-101',
+      },
+      {
+        id: 'cg-priya',
+        role: 'caregiver',
+        name: 'Priya',
+        phone: '+91 98401 23457',
+        relation: 'Daughter',
+        pin: '1234',
+        roomCode: 'VEYA-101',
+      },
+      {
+        id: 'cg-arjun',
+        role: 'caregiver',
+        name: 'Arjun',
+        phone: '+91 98401 23458',
+        relation: 'Son',
+        pin: '1234',
+        roomCode: 'VEYA-101',
+      },
+      {
+        id: 'cg-divya',
+        role: 'caregiver',
+        name: 'Divya',
+        phone: '+91 98401 23459',
+        relation: 'Daughter',
+        pin: '1234',
+        roomCode: 'VEYA-101',
+      },
+    ];
+    demoAccounts.forEach((acc) => {
+      if (!this.accounts.has(acc.id)) {
+        this.accounts.set(acc.id, acc);
+      }
+    });
   }
 
   loadFromDisk() {
     try {
       if (fs.existsSync(ROOMS_FILE)) {
         const parsed = JSON.parse(fs.readFileSync(ROOMS_FILE, 'utf-8'));
-        Object.entries(parsed).forEach(([code, state]) => {
-          this.rooms.set(code.toUpperCase(), state);
-        });
+        if (parsed && parsed.__v2 && parsed.rooms) {
+          Object.entries(parsed.rooms).forEach(([code, state]) => {
+            if (!Array.isArray(state.members)) state.members = [];
+            this.rooms.set(code.toUpperCase(), state);
+          });
+          Object.entries(parsed.accounts || {}).forEach(([id, acc]) => {
+            this.accounts.set(id, acc);
+          });
+        } else {
+          Object.entries(parsed || {}).forEach(([code, state]) => {
+            if (!Array.isArray(state.members)) state.members = [];
+            this.rooms.set(code.toUpperCase(), state);
+          });
+        }
       }
     } catch (err) {
       console.warn('[VEYA Sync] Could not load sync-rooms.json:', err.message);
     }
     if (!this.rooms.has('VEYA-101')) {
       this.rooms.set('VEYA-101', createInitialRoomState('VEYA-101'));
-      this.saveToDisk();
+    } else {
+      const demo = this.rooms.get('VEYA-101');
+      if (!Array.isArray(demo.members) || demo.members.length === 0) {
+        demo.members = createInitialRoomState('VEYA-101').members;
+      }
     }
+    this.seedDemoAccounts();
+    this.saveToDisk();
   }
 
   saveToDisk() {
     try {
-      const obj = {};
+      const roomsObj = {};
       this.rooms.forEach((val, key) => {
-        obj[key] = val;
+        roomsObj[key] = val;
       });
-      fs.writeFileSync(ROOMS_FILE, JSON.stringify(obj, null, 2), 'utf-8');
+      const accountsObj = {};
+      this.accounts.forEach((val, key) => {
+        accountsObj[key] = val;
+      });
+      fs.writeFileSync(
+        ROOMS_FILE,
+        JSON.stringify({ __v2: true, rooms: roomsObj, accounts: accountsObj }, null, 2),
+        'utf-8'
+      );
     } catch (err) {
       console.error('[VEYA Sync] Save error:', err.message);
     }
+  }
+
+  normalizePhone(phone) {
+    return String(phone || '').replace(/\s+/g, '').toLowerCase();
+  }
+
+  generateUniqueRoomCode() {
+    for (let i = 0; i < 50; i += 1) {
+      const num = Math.floor(1000 + Math.random() * 9000);
+      const code = `VEYA-${num}`;
+      if (!this.rooms.has(code)) return code;
+    }
+    return `VEYA-${Date.now().toString().slice(-4)}`;
+  }
+
+  registerParent({ name, phone, pin, language = 'en', honorific, location }) {
+    const cleanName = String(name || '').trim();
+    const cleanPhone = String(phone || '').trim();
+    const cleanPin = String(pin || '1234').trim();
+    if (!cleanName || !cleanPhone) {
+      return { error: 'Please enter your name and phone number.' };
+    }
+    const existing = Array.from(this.accounts.values()).find(
+      (a) => this.normalizePhone(a.phone) === this.normalizePhone(cleanPhone) && a.role === 'parent'
+    );
+    if (existing) {
+      return { error: 'A parent account with this phone number already exists. Please Sign In.' };
+    }
+    const roomCode = this.generateUniqueRoomCode();
+    const parentId = uid('parent');
+    const account = {
+      id: parentId,
+      role: 'parent',
+      name: cleanName,
+      phone: cleanPhone,
+      pin: cleanPin,
+      roomCode,
+      language: ['en', 'ta', 'hi', 'kn'].includes(language) ? language : 'en',
+      createdAt: new Date().toISOString(),
+    };
+    const room = createInitialRoomState(roomCode, {
+      custom: true,
+      parentId,
+      parentName: cleanName,
+      honorific: honorific || cleanName.split(' ').pop() || 'Amma',
+      parentPhone: cleanPhone,
+      language: account.language,
+      location: location || 'India',
+    });
+    this.accounts.set(parentId, account);
+    this.rooms.set(roomCode, room);
+    this.saveToDisk();
+    return { user: account, room };
+  }
+
+  registerCaregiver({ name, phone, relation = 'Son / Daughter', pin, groupCode }) {
+    const cleanName = String(name || '').trim();
+    const cleanPhone = String(phone || '').trim();
+    const cleanPin = String(pin || '1234').trim();
+    const code = this.normalizeRoomCode(groupCode);
+    if (!cleanName || !cleanPhone || !groupCode) {
+      return { error: 'Please enter your name, phone number, and Family Group Code.' };
+    }
+    if (!this.rooms.has(code)) {
+      return { error: `Family Group Code "${code}" was not found. Please check with your parent.` };
+    }
+    const room = this.getRoom(code);
+    const existingMember = (room.members || []).find(
+      (m) => this.normalizePhone(m.phone) === this.normalizePhone(cleanPhone)
+    );
+    if (existingMember) {
+      return { error: 'This phone number has already requested or joined this family group. Please Sign In.' };
+    }
+    const caregiverId = uid('cg');
+    const account = {
+      id: caregiverId,
+      role: 'caregiver',
+      name: cleanName,
+      phone: cleanPhone,
+      relation: String(relation || 'Family').trim(),
+      pin: cleanPin,
+      roomCode: code,
+      createdAt: new Date().toISOString(),
+    };
+    const memberEntry = {
+      id: caregiverId,
+      name: cleanName,
+      phone: cleanPhone,
+      relation: account.relation,
+      status: 'pending',
+      requestedAt: formatNowTime(),
+      permissions: defaultCaregiverPermissions(),
+    };
+    room.members = [memberEntry, ...(room.members || [])];
+    this.pushActivity(
+      room,
+      {
+        type: 'family_request',
+        title: `Join Request: ${cleanName}`,
+        message: `${cleanName} (${account.relation}) requested to join Family Group ${code}`,
+        details: 'Tap Approve in Family Group settings to grant access.',
+      },
+      true
+    );
+    room.version = (room.version || 1) + 1;
+    room.updatedAt = new Date().toISOString();
+    this.accounts.set(caregiverId, account);
+    this.saveToDisk();
+    this.broadcastRoom(code, 'STATE_SYNC', { lastAction: 'CAREGIVER_JOIN_REQUEST' });
+    return { user: account, membership: memberEntry, room };
+  }
+
+  loginAccount({ phone, pin, role }) {
+    const normPhone = this.normalizePhone(phone);
+    const cleanPin = String(pin || '').trim();
+    const matches = Array.from(this.accounts.values()).filter(
+      (a) => this.normalizePhone(a.phone) === normPhone && (!role || a.role === role)
+    );
+    const account = matches[0];
+    if (!account) {
+      return { error: 'Account not found. Please check your phone number or register first.' };
+    }
+    if (account.pin && cleanPin && account.pin !== cleanPin) {
+      return { error: 'Incorrect PIN. Please try again.' };
+    }
+    const room = this.getRoom(account.roomCode);
+    let membership = null;
+    if (account.role === 'caregiver') {
+      membership = (room.members || []).find((m) => m.id === account.id) || null;
+    }
+    return { user: account, membership, room };
+  }
+
+  getAccountStatus(accountId) {
+    const account = this.accounts.get(accountId);
+    if (!account) return { error: 'Account not found' };
+    const room = this.getRoom(account.roomCode);
+    const membership =
+      account.role === 'caregiver'
+        ? (room.members || []).find((m) => m.id === account.id) || null
+        : { status: 'approved' };
+    return { user: account, membership, room };
   }
 
   normalizeRoomCode(code) {
@@ -341,13 +625,13 @@ class SyncEngine {
     return warnings;
   }
 
-  registerWsClient(roomCode, ws, role = 'unknown') {
+  registerWsClient(roomCode, ws, role = 'unknown', memberId = '', memberName = '') {
     const code = this.normalizeRoomCode(roomCode);
     const room = this.getRoom(code);
     if (!this.wsClients.has(code)) {
       this.wsClients.set(code, new Set());
     }
-    const clientMeta = { ws, role };
+    const clientMeta = { ws, role, memberId, memberName };
     this.wsClients.get(code).add(clientMeta);
 
     this.recomputePresence(code);
@@ -370,15 +654,21 @@ class SyncEngine {
     const set = this.wsClients.get(code) || new Set();
     let parentOnline = false;
     let caregiverOnline = false;
+    const onlineCaregiverIds = new Set();
     set.forEach((c) => {
       if (c.ws.readyState === 1) {
         if (c.role === 'parent') parentOnline = true;
-        if (c.role === 'caregiver') caregiverOnline = true;
+        if (c.role === 'caregiver') {
+          caregiverOnline = true;
+          if (c.memberId) onlineCaregiverIds.add(c.memberId);
+        }
       }
     });
     room.presence = {
       parentOnline,
       caregiverOnline,
+      onlineCaregiverIds: Array.from(onlineCaregiverIds),
+      onlineCaregiverCount: onlineCaregiverIds.size,
       parentLastSeen: parentOnline ? 'Online now' : formatNowTime(),
       caregiverLastSeen: caregiverOnline ? 'Online now' : formatNowTime(),
     };
@@ -422,6 +712,29 @@ class SyncEngine {
     const room = this.getRoom(code);
     const nowTime = formatNowTime();
     let resultMeta = {};
+
+    // Enforce per-child caregiver permissions when actorRole === 'caregiver'
+    if (payload.actorRole === 'caregiver' && payload.actorId) {
+      const member = (room.members || []).find((m) => m.id === payload.actorId);
+      if (member) {
+        if (member.status !== 'approved') {
+          return { error: 'Waiting for parent approval to perform this action.', status: 403, room };
+        }
+        const perms = member.permissions || defaultCaregiverPermissions();
+        if (actionType === 'ADD_MEDICINE' && !perms.canAddMedicine) {
+          return { error: 'Parent has restricted adding medicines for your account.', status: 403, room };
+        }
+        if ((actionType === 'UPDATE_MEDICINE' || actionType === 'RESTOCK_MEDICINE') && !perms.canEditMedicine) {
+          return { error: 'Parent has restricted editing medicines for your account.', status: 403, room };
+        }
+        if (actionType === 'DELETE_MEDICINE' && !perms.canDeleteMedicine) {
+          return { error: 'Parent has restricted removing medicines for your account.', status: 403, room };
+        }
+        if ((actionType === 'SEND_NUDGE' || actionType === 'TRIGGER_CHECKIN_RING') && !perms.canSendReminders) {
+          return { error: 'Parent has restricted sending reminders for your account.', status: 403, room };
+        }
+      }
+    }
 
     switch (actionType) {
       case 'MARK_DOSE_TAKEN': {
@@ -856,10 +1169,96 @@ class SyncEngine {
         break;
       }
 
+      case 'APPROVE_CAREGIVER': {
+        const member = (room.members || []).find((m) => m.id === payload.caregiverId);
+        if (member) {
+          member.status = 'approved';
+          member.joinedAt = `Approved ${nowTime}`;
+          member.permissions = defaultCaregiverPermissions(payload.permissions || member.permissions);
+          this.pushActivity(room, {
+            type: 'family_approved',
+            title: `${member.name} Joined Family Group`,
+            message: `${room.parentProfile.honorific} approved ${member.name} (${member.relation})`,
+            details: 'Can now monitor doses, receive SOS alerts, and coordinate care.',
+          });
+          resultMeta = { approvedMember: member };
+        }
+        break;
+      }
+
+      case 'REJECT_CAREGIVER': {
+        const member = (room.members || []).find((m) => m.id === payload.caregiverId);
+        if (member) {
+          member.status = 'rejected';
+          this.pushActivity(room, {
+            type: 'family_rejected',
+            title: `Request Declined: ${member.name}`,
+            message: `${room.parentProfile.honorific} declined join request from ${member.name}`,
+            details: `Updated at ${nowTime}`,
+          });
+        }
+        break;
+      }
+
+      case 'UPDATE_CAREGIVER_PERMISSIONS': {
+        const member = (room.members || []).find((m) => m.id === payload.caregiverId);
+        if (member) {
+          member.permissions = defaultCaregiverPermissions({
+            ...(member.permissions || {}),
+            ...(payload.permissions || {}),
+          });
+          resultMeta = { updatedMember: member };
+        }
+        break;
+      }
+
+      case 'REMOVE_CAREGIVER': {
+        const member = (room.members || []).find((m) => m.id === payload.caregiverId);
+        if (member) {
+          room.members = (room.members || []).filter((m) => m.id !== payload.caregiverId);
+          this.pushActivity(room, {
+            type: 'family_removed',
+            title: `Member Removed: ${member.name}`,
+            message: `${member.name} was removed from Family Group ${code}`,
+            details: `Updated at ${nowTime}`,
+          });
+        }
+        break;
+      }
+
+      case 'REGENERATE_GROUP_CODE': {
+        const newCode = this.generateUniqueRoomCode();
+        room.roomCode = newCode;
+        this.rooms.delete(code);
+        this.rooms.set(newCode, room);
+        this.accounts.forEach((acc) => {
+          if (acc.roomCode === code) {
+            acc.roomCode = newCode;
+          }
+        });
+        const oldClients = this.wsClients.get(code);
+        if (oldClients) {
+          this.wsClients.set(newCode, oldClients);
+          this.wsClients.delete(code);
+        }
+        room.version = (room.version || 1) + 1;
+        room.updatedAt = new Date().toISOString();
+        this.pushActivity(room, {
+          type: 'family_code',
+          title: `New Family Group Code: ${newCode}`,
+          message: `Parent generated a new Family Group Code (${newCode})`,
+          details: 'Share this code with family caregivers to join.',
+        });
+        this.saveToDisk();
+        this.broadcastRoom(newCode, 'STATE_SYNC', { lastAction: 'REGENERATE_GROUP_CODE', oldCode: code });
+        return { room, meta: { newCode } };
+      }
+
       case 'RESET_DEMO': {
         const fresh = createInitialRoomState(code);
         fresh.presence = room.presence;
         this.rooms.set(code, fresh);
+        this.seedDemoAccounts();
         this.saveToDisk();
         this.broadcastRoom(code, 'STATE_SYNC');
         return { room: fresh, meta: { reset: true } };

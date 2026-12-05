@@ -5,11 +5,9 @@
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
-    "dev": "vite",
-    "build": "vite build",
-    "vercel-build": "vite build",
-    "preview": "vite preview",
-    "test": "npx tsx tests/verify-veya-app.js",
+    "start:app": "npm --prefix apps/veya run start",
+    "typecheck": "npm --prefix apps/veya run typecheck",
+    "test": "node tests/verify-unified-app.js",
     "server": "node server/index.js"
   },
   "engines": {
