@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const store = require('./store');
 const { parseSpeechInput, generateSafeMedicineAdvice, INTENTS } = require('./intentParser');
+const syncEngine = require('./syncEngine');
 
 const db = require('./db');
 
@@ -946,6 +947,43 @@ router.get('/tts', async (req, res) => {
     console.error('[TTS Proxy Error]', err.message);
     return res.status(500).json({ error: 'TTS generation failed' });
   }
+});
+
+// -------------------- 11. REAL-TIME DUAL-APP SYNC ENDPOINTS --------------------
+router.get('/sync/health', (req, res) => {
+  res.json({
+    ok: true,
+    service: 'VEYA Real-Time Dual-App Sync',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+router.get('/sync/room/:code', (req, res) => {
+  const room = syncEngine.getRoom(req.params.code);
+  res.json({ room });
+});
+
+router.post('/sync/room/:code/action', (req, res) => {
+  const { type, payload = {} } = req.body || {};
+  if (!type) {
+    return res.status(400).json({ error: 'Missing action type' });
+  }
+  const result = syncEngine.applyAction(req.params.code, type, payload);
+  res.json({ success: true, ...result });
+});
+
+router.post('/sync/room/:code/voice', (req, res) => {
+  const { query = '', language = 'en' } = req.body || {};
+  if (!String(query).trim()) {
+    return res.status(400).json({ error: 'Missing voice query text' });
+  }
+  const result = syncEngine.processVoiceQuery(req.params.code, query, language);
+  res.json({ success: true, ...result });
+});
+
+router.get('/sync/room/:code/summary', (req, res) => {
+  const summary = syncEngine.generateWhatsappSummary(req.params.code);
+  res.json({ summary });
 });
 
 module.exports = router;

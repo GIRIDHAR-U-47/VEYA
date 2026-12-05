@@ -1,9 +1,12 @@
 require('dotenv').config();
 const express = require('express');
+const http = require('http');
 const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
+const { WebSocketServer } = require('ws');
 const apiRoutes = require('./routes');
+const syncEngine = require('./syncEngine');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -41,14 +44,43 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(staticPath, 'index.html'));
 });
 
-// Start Express Server (skip binding port in serverless environments like Vercel)
+// Start Express + WebSocket Server (skip binding port in serverless environments like Vercel)
 let server = null;
+let wss = null;
 if (!process.env.VERCEL) {
-  server = app.listen(PORT, '0.0.0.0', () => {
+  server = http.createServer(app);
+  wss = new WebSocketServer({ server, path: '/ws' });
+
+  wss.on('connection', (ws, req) => {
+    try {
+      const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+      const roomCode = url.searchParams.get('room') || 'VEYA-101';
+      const role = url.searchParams.get('role') || 'unknown';
+      syncEngine.registerWsClient(roomCode, ws, role);
+
+      ws.on('message', (raw) => {
+        try {
+          const msg = JSON.parse(String(raw));
+          if (msg.type === 'PING') {
+            ws.send(JSON.stringify({ type: 'PONG', timestamp: Date.now() }));
+          } else if (msg.type === 'ACTION' && msg.actionType) {
+            syncEngine.applyAction(roomCode, msg.actionType, msg.payload || {});
+          }
+        } catch {
+          // ignore malformed messages
+        }
+      });
+    } catch (err) {
+      console.warn('[VEYA WS] Connection setup error:', err.message);
+    }
+  });
+
+  server.listen(PORT, '0.0.0.0', () => {
     console.log('================================================================');
-    console.log('  👵 VEYA - Voice-First Medicine Companion for Elders in India  ');
+    console.log('  👵 VEYA - Voice-First Medicine Companion & Dual-App Sync API   ');
     console.log('================================================================');
     console.log(`  🌐 Server running at: http://localhost:${PORT}`);
+    console.log(`  🔌 Real-time WS at:   ws://localhost:${PORT}/ws`);
     console.log(`  📱 Elder Voice Screen: http://localhost:${PORT}/`);
     console.log(`  👨‍👩‍👧 Family Dashboard:  http://localhost:${PORT}/family`);
     console.log('----------------------------------------------------------------');
@@ -57,10 +89,10 @@ if (!process.env.VERCEL) {
     } else {
       console.log('  🛡️ AI Engine: Offline Multilingual Rule Engine (Zero-Key Active)');
       console.log('     [NOTE] GEMINI_API_KEY not set -> Running in 100% offline mode.');
-      console.log('     Tamil, Hindi, Telugu, and Indian English are fully supported!');
+      console.log('     English, Tamil, Hindi, and Kannada are fully supported!');
     }
     console.log('================================================================\n');
   });
 }
 
-module.exports = { app, server };
+module.exports = { app, server, wss };
