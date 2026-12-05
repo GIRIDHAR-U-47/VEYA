@@ -3,8 +3,7 @@
   "compilerOptions": {
     "strict": true,
     "paths": {
-      "@shared/*": ["../shared/*"],
-      "*": ["./node_modules/*"]
+      "@shared/*": ["../shared/*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx", "../shared/**/*.ts", "../shared/**/*.tsx"]

@@ -252,5 +252,379 @@
       "parentLastSeen": "Just now",
       "caregiverLastSeen": "Just now"
     }
+  },
+  "TEST-ROOM-99": {
+    "roomCode": "TEST-ROOM-99",
+    "version": 9,
+    "updatedAt": "2026-12-05T17:42:54.766Z",
+    "parentProfile": {
+      "name": "Kalyani Amma",
+      "honorific": "Amma",
+      "age": 72,
+      "location": "Madurai, Tamil Nadu",
+      "phone": "+91 98401 11122",
+      "preferredLanguage": "en",
+      "conditions": [
+        "Type 2 Diabetes",
+        "Hypertension",
+        "Bone Care"
+      ]
+    },
+    "caregiverProfile": {
+      "name": "Karthik",
+      "relation": "Son",
+      "phone": "+91 98401 23456"
+    },
+    "doctor": {
+      "name": "Dr. Ramanathan",
+      "clinic": "Meenakshi Family Care Clinic",
+      "phone": "+91 94432 10987"
+    },
+    "medicines": [
+      {
+        "id": "med-1",
+        "name": "Pantoprazole 40mg",
+        "strength": "40mg",
+        "dosage": "1 Tablet",
+        "time": "07:30 AM",
+        "rawTime24": "07:30",
+        "category": "Morning",
+        "instructions": "Take 30 mins before breakfast with plain water",
+        "foodTiming": "before_food",
+        "doctorNote": "Stomach & acidity protection",
+        "status": "taken",
+        "takenAt": "07:38 AM",
+        "pillShape": "oval",
+        "pillColor": "#FDE68A",
+        "pillAccentColor": "#F59E0B",
+        "pillsRemaining": 21,
+        "refillThreshold": 5,
+        "refillRequested": false
+      },
+      {
+        "id": "med-2",
+        "name": "Telmisartan 40mg",
+        "strength": "40mg",
+        "dosage": "1 Tablet",
+        "time": "08:00 AM",
+        "rawTime24": "08:00",
+        "category": "Morning",
+        "instructions": "Take after breakfast with warm water (Blood Pressure)",
+        "foodTiming": "after_food",
+        "doctorNote": "Dr. Ramanathan • Regular BP check monthly",
+        "status": "taken",
+        "takenAt": "08:12 AM",
+        "pillShape": "round",
+        "pillColor": "#FFFFFF",
+        "pillAccentColor": "#CBD5E1",
+        "pillsRemaining": 18,
+        "refillThreshold": 5,
+        "refillRequested": false
+      },
+      {
+        "id": "med-3",
+        "name": "Vitamin D3 60K",
+        "strength": "1000 IU",
+        "dosage": "1 Capsule",
+        "time": "01:00 PM",
+        "rawTime24": "13:00",
+        "category": "Afternoon",
+        "instructions": "Take after lunch with milk or warm water",
+        "foodTiming": "after_food",
+        "doctorNote": "Bone strength and joint support",
+        "status": "taken",
+        "takenAt": "01:10 PM",
+        "pillShape": "oval",
+        "pillColor": "#FBBF24",
+        "pillAccentColor": "#D97706",
+        "pillsRemaining": 4,
+        "refillThreshold": 5,
+        "refillRequested": false
+      },
+      {
+        "id": "med-mxapam8l-leaj",
+        "name": "Metformin SR 500mg",
+        "strength": "",
+        "dosage": "1 Tablet",
+        "time": "04:00 PM",
+        "rawTime24": "16:00",
+        "category": "Evening",
+        "instructions": "After snack",
+        "foodTiming": "after_food",
+        "status": "pending",
+        "pillShape": "capsule",
+        "pillColor": "#0D665C",
+        "pillAccentColor": "#FFFFFF",
+        "pillsRemaining": 30,
+        "refillThreshold": 5,
+        "refillRequested": false,
+        "snoozedUntil": "11:27 PM"
+      },
+      {
+        "id": "med-4",
+        "name": "Metformin 500mg",
+        "strength": "500mg",
+        "dosage": "1 Capsule",
+        "time": "09:00 PM",
+        "rawTime24": "21:00",
+        "category": "Night",
+        "instructions": "Take strictly after dinner with half glass of water",
+        "foodTiming": "after_food",
+        "doctorNote": "Blood sugar control — do not take on an empty stomach",
+        "status": "taken",
+        "pillShape": "capsule",
+        "pillColor": "#0D665C",
+        "pillAccentColor": "#FFFFFF",
+        "pillsRemaining": 13,
+        "refillThreshold": 5,
+        "refillRequested": false,
+        "takenAt": "11:12 PM"
+      }
+    ],
+    "weeklyAdherence": [
+      {
+        "day": "Mon",
+        "rate": 100,
+        "taken": 4,
+        "total": 4
+      },
+      {
+        "day": "Tue",
+        "rate": 100,
+        "taken": 4,
+        "total": 4
+      },
+      {
+        "day": "Wed",
+        "rate": 75,
+        "taken": 3,
+        "total": 4
+      },
+      {
+        "day": "Thu",
+        "rate": 100,
+        "taken": 4,
+        "total": 4
+      },
+      {
+        "day": "Fri",
+        "rate": 100,
+        "taken": 4,
+        "total": 4
+      },
+      {
+        "day": "Sat",
+        "rate": 100,
+        "taken": 4,
+        "total": 4
+      },
+      {
+        "day": "Today",
+        "rate": 80,
+        "taken": 4,
+        "total": 5
+      }
+    ],
+    "vitals": {
+      "bloodPressure": {
+        "systolic": 126,
+        "diastolic": 80,
+        "status": "Normal",
+        "updatedAt": "08:20 AM"
+      },
+      "bloodSugar": {
+        "value": 118,
+        "unit": "mg/dL",
+        "timing": "Post-meal",
+        "status": "Normal",
+        "updatedAt": "01:30 PM"
+      },
+      "heartRate": {
+        "bpm": 74,
+        "status": "Normal",
+        "updatedAt": "08:20 AM"
+      }
+    },
+    "wellness": {
+      "mood": "great",
+      "moodUpdatedAt": "08:15 AM",
+      "hydrationGlasses": 5,
+      "hydrationTarget": 8
+    },
+    "emergency": {
+      "active": false,
+      "acknowledgedByCaregiver": false
+    },
+    "activeNudge": {
+      "id": "nudge-mxapam89-n1k1",
+      "message": "Amma, please drink water now",
+      "timestamp": "11:12 PM",
+      "senderName": "Karthik",
+      "autoSpeak": true
+    },
+    "pendingVoiceRing": {
+      "id": "ring-mxapam8x-ynct",
+      "message": "Mom, it is time for your Metformin SR 500mg (1 Tablet) scheduled at 04:00 PM. Did you take it, or not yet?",
+      "language": "en",
+      "medicineName": "Metformin SR 500mg",
+      "timestamp": "11:12 PM"
+    },
+    "careNotes": [
+      {
+        "id": "note-1",
+        "author": "Karthik",
+        "text": "Amma, remember to drink a full glass of water after dinner before your 9:00 PM Metformin.",
+        "timestamp": "06:45 PM",
+        "category": "Care Tip"
+      },
+      {
+        "id": "note-2",
+        "author": "Dr. Ramanathan",
+        "text": "Next routine BP & HbA1c review scheduled on Saturday at 10:30 AM.",
+        "timestamp": "Yesterday",
+        "category": "Appointment"
+      }
+    ],
+    "activities": [
+      {
+        "id": "act-mxapam9a-2xvn",
+        "timestamp": "2026-12-05T17:42:54.766Z",
+        "timeFormatted": "11:12 PM",
+        "isEmergency": false,
+        "read": true,
+        "type": "voice_interaction",
+        "title": "Metformin SR 500mg Snoozed (15m)",
+        "message": "Amma asked to remind again at 11:27 PM",
+        "details": "Gentle reminder will prompt again shortly."
+      },
+      {
+        "id": "act-mxapam92-j6pv",
+        "timestamp": "2026-12-05T17:42:54.758Z",
+        "timeFormatted": "11:12 PM",
+        "isEmergency": false,
+        "read": true,
+        "type": "voice_interaction",
+        "title": "Voice Conversation",
+        "message": "Amma asked: \"அடுத்த மாத்திரை என்ன?\"",
+        "details": "VEYA: \"Amma, உங்க அடுத்த மாத்திரை Metformin SR 500mg (1 Tablet), 04:00 PM மணிக்கு போடணும். After snack. இப்போ போட்டுட்டீங்களா?\""
+      },
+      {
+        "id": "act-mxapam8x-svr7",
+        "timestamp": "2026-12-05T17:42:54.753Z",
+        "timeFormatted": "11:12 PM",
+        "isEmergency": false,
+        "read": true,
+        "type": "voice_interaction",
+        "title": "Live Voice Check-In Sent",
+        "message": "Karthik initiated a VEYA voice check-in",
+        "details": "\"Mom, it is time for your Metformin SR 500mg (1 Tablet) scheduled at 04:00 PM. Did you take it, or not yet?\""
+      },
+      {
+        "id": "act-mxapam8n-tgt5",
+        "timestamp": "2026-12-05T17:42:54.743Z",
+        "timeFormatted": "11:12 PM",
+        "isEmergency": false,
+        "read": true,
+        "type": "medicine_added",
+        "title": "New Medicine: Metformin SR 500mg",
+        "message": "Karthik added Metformin SR 500mg (1 Tablet)",
+        "details": "Scheduled at 04:00 PM • After snack"
+      },
+      {
+        "id": "act-mxapam8f-rxa3",
+        "timestamp": "2026-12-05T17:42:54.735Z",
+        "timeFormatted": "11:12 PM",
+        "isEmergency": false,
+        "read": true,
+        "type": "emergency",
+        "title": "Emergency Resolved",
+        "message": "Emergency alert resolved by Karthik",
+        "details": "Checked on Amma at 11:12 PM. All is well."
+      },
+      {
+        "id": "act-mxapam89-zf3y",
+        "timestamp": "2026-12-05T17:42:54.729Z",
+        "timeFormatted": "11:12 PM",
+        "isEmergency": false,
+        "read": true,
+        "type": "nudge",
+        "title": "Gentle Nudge Sent",
+        "message": "Karthik sent a reminder to Amma",
+        "details": "\"Amma, please drink water now\""
+      },
+      {
+        "id": "act-mxapam81-gwl6",
+        "timestamp": "2026-12-05T17:42:54.721Z",
+        "timeFormatted": "11:12 PM",
+        "isEmergency": true,
+        "read": false,
+        "type": "emergency",
+        "title": "SOS EMERGENCY ALERT!",
+        "message": "Kalyani Amma triggered SOS: Feeling Dizzy",
+        "details": "Urgent family notification sent at 11:12 PM. Please call Amma immediately."
+      },
+      {
+        "id": "act-mxapam7m-cdix",
+        "timestamp": "2026-12-05T17:42:54.706Z",
+        "timeFormatted": "11:12 PM",
+        "isEmergency": false,
+        "read": true,
+        "type": "dose_taken",
+        "title": "Metformin 500mg Taken",
+        "message": "Amma confirmed Metformin 500mg taken",
+        "details": "Scheduled 09:00 PM • Confirmed via Voice Assistant at 11:12 PM"
+      },
+      {
+        "id": "act-1",
+        "timestamp": "2026-12-05T15:42:54.662Z",
+        "timeFormatted": "01:10 PM",
+        "type": "dose_taken",
+        "title": "Vitamin D3 60K Taken",
+        "message": "Amma confirmed Vitamin D3 60K taken",
+        "details": "Verified via voice confirmation (\"Yes, I took it\") • 4 pills remaining",
+        "isEmergency": false,
+        "read": false
+      },
+      {
+        "id": "act-2",
+        "timestamp": "2026-12-05T12:42:54.662Z",
+        "timeFormatted": "08:12 AM",
+        "type": "dose_taken",
+        "title": "Telmisartan 40mg Taken",
+        "message": "Amma confirmed Telmisartan 40mg taken",
+        "details": "Taken after breakfast • BP recorded 126/80 mmHg",
+        "isEmergency": false,
+        "read": true
+      },
+      {
+        "id": "act-3",
+        "timestamp": "2026-12-05T12:12:54.662Z",
+        "timeFormatted": "07:38 AM",
+        "type": "dose_taken",
+        "title": "Pantoprazole 40mg Taken",
+        "message": "Amma confirmed Pantoprazole 40mg taken",
+        "details": "Confirmed 30 mins before breakfast",
+        "isEmergency": false,
+        "read": true
+      },
+      {
+        "id": "act-4",
+        "timestamp": "2026-12-05T11:42:54.662Z",
+        "timeFormatted": "07:20 AM",
+        "type": "voice_interaction",
+        "title": "Morning Voice Check-In",
+        "message": "Amma asked: \"What is my morning schedule?\"",
+        "details": "VEYA spoke morning schedule in English",
+        "isEmergency": false,
+        "read": true
+      }
+    ],
+    "unreadAlertCount": 2,
+    "presence": {
+      "parentOnline": true,
+      "caregiverOnline": true,
+      "parentLastSeen": "Online now",
+      "caregiverLastSeen": "Online now"
+    }
   }
 }
